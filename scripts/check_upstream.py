@@ -32,7 +32,7 @@ GUIDE_HOME_URL = "https://docs.fincode.jp/payment/fraud_protection"
 GUIDE_ASSET_ORIGIN = "https://docs.fincode.jp"
 # 只比较正文；时间戳与内部编号每次发布都会变
 GUIDE_CONTENT_KEYS = ("body", "text", "toc")
-# 上游有、但 guide_manifest.py 当前未收录的页面（错误码列表；是否收录待定）。
+# 上游有、但 guide_manifest.py 当前未收录的页面（错误码列表；用户 2026-11-24 决定不收录，站内链接指向官方日文页）。
 # 这里列出的页面正文变化不会报；其他新出现的清单外页面会报变化
 GUIDE_KNOWN_UNLISTED = {"/develop_support/error/index"}
 USER_AGENT = "fincode-docs-cn-upstream-check/1.0"
