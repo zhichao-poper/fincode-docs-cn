@@ -86,6 +86,7 @@
 <ul class="guide-nav-list">
 <li><a href="../bulk/index.html">批量支付简介</a></li>
 <li><a href="../bulk/card/index.html">卡片支付</a></li>
+<li><a href="../bulk/amazonpay/index.html">Amazon Pay</a></li>
 <li><a href="../bulk/virtualaccount/index.html">银行转账（虚拟账户）</a></li>
 </ul>
 <p class="guide-nav-section"><span>UI 组件</span><i aria-hidden="true"></i></p>
@@ -96,6 +97,7 @@
 <ul class="guide-nav-list">
 <li><a href="../payment_method/index.html">支付方式简介</a></li>
 <li><a href="../payment_method/card/index.html">卡片支付</a></li>
+<li><a href="../payment_method/amazonpay/index.html">Amazon Pay</a></li>
 <li><a href="../payment_method/directdebit_account/index.html">银行账户自动扣款</a></li>
 <li><a href="../payment_method/virtualaccount/index.html">固定虚拟账户</a></li>
 <li><a href="../payment_method/status/index.html">查看支付方式状态</a></li>
@@ -167,6 +169,15 @@
 <li><a href="../paypay/operation/index.html">运营示例</a></li>
 <li><a href="../paypay/restriction/index.html">限制事项</a></li>
 <li><a href="../paypay/status/index.html">查看支付状态</a></li>
+</ul>
+<p class="guide-nav-section"><span>Amazon Pay</span><i aria-hidden="true"></i></p>
+<ul class="guide-nav-list">
+<li><a href="../amazonpay/index.html">Amazon Pay 简介</a></li>
+<li><a href="../amazonpay/setup/index.html">准备接入 Amazon Pay</a></li>
+<li><a href="../amazonpay/execution/index.html">执行支付处理</a></li>
+<li><a href="../amazonpay/operation/index.html">运营示例</a></li>
+<li><a href="../amazonpay/status/index.html">查看支付状态</a></li>
+<li><a href="../amazonpay/restriction/index.html">限制事项</a></li>
 </ul>
 <p class="guide-nav-section"><span>订阅</span><i aria-hidden="true"></i></p>
 <ul class="guide-nav-list">
@@ -256,7 +267,7 @@
 
 
 
-<table><thead><tr><th align="left">支付方式</th><th align="left">支持情况</th><th align="left">补充</th></tr></thead><tbody><tr><td align="left">卡片支付</td><td align="left">支持</td><td align="left"></td></tr><tr><td align="left">Apple Pay</td><td align="left">－</td><td align="left"></td></tr><tr><td align="left">Google Pay</td><td align="left">－</td><td align="left"></td></tr><tr><td align="left">便利店支付</td><td align="left">支持</td><td align="left"></td></tr><tr><td align="left">PayPay</td><td align="left">支持</td><td align="left">不支持邮件链接</td></tr><tr><td align="left">银行账户自动扣款</td><td align="left">－</td><td align="left"></td></tr><tr><td align="left">银行转账（虚拟账户）</td><td align="left">支持</td><td align="left"></td></tr></tbody></table>
+<table><thead><tr><th align="left">支付方式</th><th align="left">支持情况</th><th align="left">补充</th></tr></thead><tbody><tr><td align="left">卡片支付</td><td align="left">支持</td><td align="left"></td></tr><tr><td align="left">Amazon Pay</td><td align="left">支持</td><td align="left"></td></tr><tr><td align="left">Apple Pay</td><td align="left">－</td><td align="left"></td></tr><tr><td align="left">Google Pay</td><td align="left">－</td><td align="left"></td></tr><tr><td align="left">便利店支付</td><td align="left">支持</td><td align="left"></td></tr><tr><td align="left">PayPay</td><td align="left">支持</td><td align="left">不支持邮件链接</td></tr><tr><td align="left">银行账户自动扣款</td><td align="left">－</td><td align="left"></td></tr><tr><td align="left">银行转账（虚拟账户）</td><td align="left">支持</td><td align="left"></td></tr></tbody></table>
 <h2 id="リダイレクト型決済を実行する">执行跳转式支付</h2>
 <p><span class="inline-api">使用创建支付 URL</span>接口创建支付 URL，再将买家引导至 fincode 支付页面。<br>
 <span class="inline-api">创建支付 URL</span>的详细参数请点击<a href="../../../reference.html#operation/createPaymentSession">此处</a>查看。</p>

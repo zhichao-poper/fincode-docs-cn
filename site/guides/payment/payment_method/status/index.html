@@ -86,6 +86,7 @@
 <ul class="guide-nav-list">
 <li><a href="../../bulk/index.html">批量支付简介</a></li>
 <li><a href="../../bulk/card/index.html">卡片支付</a></li>
+<li><a href="../../bulk/amazonpay/index.html">Amazon Pay</a></li>
 <li><a href="../../bulk/virtualaccount/index.html">银行转账（虚拟账户）</a></li>
 </ul>
 <p class="guide-nav-section"><span>UI 组件</span><i aria-hidden="true"></i></p>
@@ -96,6 +97,7 @@
 <ul class="guide-nav-list">
 <li><a href="../index.html">支付方式简介</a></li>
 <li><a href="../card/index.html">卡片支付</a></li>
+<li><a href="../amazonpay/index.html">Amazon Pay</a></li>
 <li><a href="../directdebit_account/index.html">银行账户自动扣款</a></li>
 <li><a href="../virtualaccount/index.html">固定虚拟账户</a></li>
 <li><a href="index.html" aria-current="page" class="active">查看支付方式状态</a></li>
@@ -168,6 +170,15 @@
 <li><a href="../../paypay/restriction/index.html">限制事项</a></li>
 <li><a href="../../paypay/status/index.html">查看支付状态</a></li>
 </ul>
+<p class="guide-nav-section"><span>Amazon Pay</span><i aria-hidden="true"></i></p>
+<ul class="guide-nav-list">
+<li><a href="../../amazonpay/index.html">Amazon Pay 简介</a></li>
+<li><a href="../../amazonpay/setup/index.html">准备接入 Amazon Pay</a></li>
+<li><a href="../../amazonpay/execution/index.html">执行支付处理</a></li>
+<li><a href="../../amazonpay/operation/index.html">运营示例</a></li>
+<li><a href="../../amazonpay/status/index.html">查看支付状态</a></li>
+<li><a href="../../amazonpay/restriction/index.html">限制事项</a></li>
+</ul>
 <p class="guide-nav-section"><span>订阅</span><i aria-hidden="true"></i></p>
 <ul class="guide-nav-list">
 <li><a href="../../subscription/index.html">订阅简介</a></li>
@@ -233,7 +244,7 @@
 
 
 
-<table><thead><tr><th align="left">状态名称</th><th align="left">状态</th><th align="left">说明</th></tr></thead><tbody><tr><td align="left">未激活</td><td align="left">INACTIVATED</td><td align="left">支付方式已登记给客户，暂时无法指定为收费对象。</td></tr><tr><td align="left">等待客户操作</td><td align="left">AWAITING_CUSTOMER_ACTION</td><td align="left">正在等待客户批准登记支付方式等操作，暂时无法指定为收费对象。<br><code>redirect_url</code>可用时，将客户引导至该 URL。</td></tr><tr><td align="left">已激活</td><td align="left">ACTIVATED</td><td align="left">支付方式已生效。<br>执行支付时可以指定该支付方式 ID 作为收费对象。</td></tr><tr><td align="left">失败</td><td align="left">FAILED</td><td align="left">支付方式激活失败，无法指定为收费对象。只能通过 API 或控制面板执行删除。</td></tr></tbody></table>
+<table><thead><tr><th align="left">状态名称</th><th align="left">状态</th><th align="left">说明</th></tr></thead><tbody><tr><td align="left">未激活</td><td align="left">INACTIVATED</td><td align="left">支付方式已登记给客户，暂时无法指定为收费对象。</td></tr><tr><td align="left">等待客户操作</td><td align="left">AWAITING_CUSTOMER_ACTION</td><td align="left">正在等待客户批准登记支付方式等操作，暂时无法指定为收费对象。<br><code>redirect_url</code>可用时，将客户引导至该 URL。</td></tr><tr><td align="left">已激活</td><td align="left">ACTIVATED</td><td align="left">支付方式已生效。<br>执行支付时可以指定该支付方式 ID 作为收费对象。</td></tr><tr><td align="left">失败</td><td align="left">FAILED</td><td align="left">支付方式激活失败，无法指定为收费对象。只能通过 API 或控制面板执行删除。</td></tr><tr><td align="left">停用中</td><td align="left">SUSPENDED</td><td align="left">由于某种原因无法收费的状态，需要购买者在 Amazon Pay 一侧进行处理。<br>将此支付方式指定为收费对象时，执行支付时会检查其状态，如果尚未恢复为已激活（ACTIVATED），则会返回错误。<br>详情请参阅<a href="../amazonpay/index.html">使用支付方式 API 处理 Amazon Pay</a>。</td></tr><tr><td align="left">已过期</td><td align="left">REVOKED</td><td align="left">支付方式的使用授权已终止，无法将此支付方式指定为收费对象。</td></tr></tbody></table>
 
           </article>
           <p class="guide-source-note">本页为非官方中文翻译；如有歧义，请以<a href="https://docs.fincode.jp/payment/payment_method/status" target="_blank" rel="noreferrer">官方日文原文</a>为准。</p>

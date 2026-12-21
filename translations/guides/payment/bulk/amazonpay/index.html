@@ -1,0 +1,38 @@
+<h1 id="一括決済amazon-pay">批量支付（Amazon Pay）</h1>
+<p>批量支付（Amazon Pay）功能可以对已登记 Amazon Pay 的客户，通过一次操作批量执行大量支付。<br>
+普通的 Amazon Pay 支付需要每笔调用一次 API；使用本功能只需上传 JSON 文件，即可批量处理大量 Amazon Pay 支付，有望减少 API 调用次数并提高处理效率。</p>
+<div class="custom-block-common custom-block">
+    <div class="custom-block-title-common custom-block-title">使用本功能需要先申请 fincode 的 Amazon Pay 支付并通过审核。
+</div>
+</div>
+<h2 id="flow">批量支付流程</h2>
+<p><img alt="批量支付（Amazon Pay）流程图" src="/assets/images/amazonpay/amazonpay_bulk_payment_flow.png"></p>
+<ol>
+<li>将要通过批量支付处理的 Amazon Pay 支付信息整理到 JSON 文件中。需要事先为对象客户<a href="/payment/payment_method/amazonpay">将 Amazon Pay 登记为支付方式</a>。</li>
+<li>调用<span class="inline-api">登记批量支付</span>，指定 JSON 文件和计划处理日期（<code>process_plan_date</code>）。</li>
+<li>fincode 检查上传数据的格式。检查完成后，批量支付状态变为<code>登録済み（CHECKED）</code>。</li>
+<li>检查结果通过 Webhook 通知。</li>
+<li>到达<code>process_plan_date</code>时，对各条支付信息执行 Amazon Pay 支付（确认销售额）（无法指定时刻）。</li>
+<li>全部处理完成后，批量支付状态变为<code>完了（COMPLETED）</code>，处理结果通过 Webhook 通知。</li>
+</ol>
+<h3 id="jsonファイルのフォーマット">JSON 文件格式</h3>
+<p>上传的 JSON 文件以 <code>multipart/form-data</code> 格式发送，在 <code>data</code> 字段中存放支付信息列表。</p>
+<table><thead><tr><th align="left">字段名</th><th align="left">类型</th><th align="left">必填</th><th align="left">说明</th></tr></thead><tbody><tr><td align="left"><code>id</code></td><td align="left">String</td><td align="left"></td><td align="left">订单 ID</td></tr><tr><td align="left"><code>amount</code></td><td align="left">String</td><td align="left">○</td><td align="left">使用金额</td></tr><tr><td align="left"><code>tax</code></td><td align="left">String</td><td align="left"></td><td align="left">税费及运费</td></tr><tr><td align="left"><code>customer_id</code></td><td align="left">String</td><td align="left">○</td><td align="left">客户 ID</td></tr><tr><td align="left"><code>payment_method_id</code></td><td align="left">String</td><td align="left"></td><td align="left">支付方式 ID（省略时使用默认支付方式）</td></tr><tr><td align="left"><code>note_to_buyer</code></td><td align="left">String</td><td align="left"></td><td align="left"><a href="/payment/amazonpay/setup#production-setting">面向购买者的联系事项</a>（省略时使用登记支付方式时指定的值）</td></tr><tr><td align="left"><code>client_field_1</code></td><td align="left">String</td><td align="left"></td><td align="left">商户自定义字段 1</td></tr><tr><td align="left"><code>client_field_2</code></td><td align="left">String</td><td align="left"></td><td align="left">商户自定义字段 2</td></tr><tr><td align="left"><code>client_field_3</code></td><td align="left">String</td><td align="left"></td><td align="left">商户自定义字段 3</td></tr></tbody></table>
+<p>API 参数详情请参阅<a href="/api#tag/%E4%B8%80%E6%8B%AC%E6%B1%BA%E6%B8%88/operation/createPaymentBulk">API 参考文档（登记批量支付）</a>。</p>
+<h2 id="status">批量支付状态</h2>
+<h3 id="bulk-status">批量支付状态列表</h3>
+<p>整个批量支付的状态如下。</p>
+<table><thead><tr><th align="left">状态名称</th><th align="left">状态</th><th align="left">说明</th></tr></thead><tbody><tr><td align="left">检查中</td><td align="left">CHECKING</td><td align="left">正在检查上传数据的格式。</td></tr><tr><td align="left">已登记</td><td align="left">CHECKED</td><td align="left">数据检查已完成，正在等待计划处理日期。可以删除。</td></tr><tr><td align="left">处理中</td><td align="left">RUNNING</td><td align="left">正在执行 Amazon Pay 支付处理。</td></tr><tr><td align="left">已完成</td><td align="left">COMPLETED</td><td align="left">全部处理完成。</td></tr><tr><td align="left">错误</td><td align="left">ERROR</td><td align="left">检查数据时发生错误。可以删除。</td></tr></tbody></table>
+<p>※ 如果上传的 JSON 文件中包含无效数据等，只要有 1 条出错，整个批量支付就会变为<code>エラー（ERROR）</code>状态。</p>
+<h3 id="一括決済ステータス遷移">批量支付状态转换</h3>
+<p>以下是各操作后的状态变化。“－”表示没有对应的结果或操作。</p>
+<table><thead><tr><th align="left">操作</th><th align="left">操作结果</th><th align="left">操作前状态</th><th align="left">操作后状态</th></tr></thead><tbody><tr><td align="left">登记批量支付</td><td align="left">成功</td><td align="left">－</td><td align="left">检查中</td></tr><tr><td align="left">检查处理完成</td><td align="left">成功</td><td align="left">检查中</td><td align="left">已登记</td></tr><tr><td align="left"></td><td align="left">错误</td><td align="left">检查中</td><td align="left">错误</td></tr><tr><td align="left">到达计划处理日期</td><td align="left">－</td><td align="left">已登记</td><td align="left">处理中</td></tr><tr><td align="left">全部处理完成</td><td align="left">－</td><td align="left">处理中</td><td align="left">已完成</td></tr><tr><td align="left">删除批量支付</td><td align="left">成功</td><td align="left">已登记</td><td align="left">（已删除）</td></tr><tr><td align="left">删除批量支付</td><td align="left">成功</td><td align="left">错误</td><td align="left">（已删除）</td></tr></tbody></table>
+<h3 id="detail-status">批量支付明细状态列表</h3>
+<p>批量支付中各条支付信息（批量支付明细）的状态如下。</p>
+<table><thead><tr><th align="left">状态名称</th><th align="left">状态</th><th align="left">说明</th></tr></thead><tbody><tr><td align="left">等待处理</td><td align="left">CHECKED</td><td align="left">等待执行 Amazon Pay 支付处理。</td></tr><tr><td align="left">成功</td><td align="left">SUCCEEDED</td><td align="left">Amazon Pay 支付处理已完成。</td></tr><tr><td align="left">失败</td><td align="left">FAILED</td><td align="left">Amazon Pay 支付处理失败。</td></tr></tbody></table>
+<h2 id="result">查看处理结果</h2>
+<p>可以通过<span class="inline-api">获取批量支付列表</span>查看已登记的批量支付列表，通过<span class="inline-api">获取批量支付明细列表</span>查看某个批量支付中各条支付信息的处理结果。</p>
+<p>数据检查出错时，可以通过<span class="inline-api">获取批量支付明细列表</span>响应中的 <code>error_detail</code> 字段查看错误详情。</p>
+<p>API 详情请参阅<a href="/api#tag/%E4%B8%80%E6%8B%AC%E6%B1%BA%E6%B8%88">API 参考文档（批量支付）</a>。</p>
+<h2 id="attention">注意事项</h2>
+<table><thead><tr><th align="left">限制项目</th><th align="left">说明</th></tr></thead><tbody><tr><td align="left">登记期限</td><td align="left">须在计划处理日期 1:00 之前完成登记。</td></tr><tr><td align="left">删除期限</td><td align="left">要使已登记的批量支付失效，请在计划处理日期 1:00 之前删除该批量支付。</td></tr><tr><td align="left">可用金额</td><td align="left">使用已登记的 Amazon Pay 进行的支付，每个支付方式每月合计最多 2,000,000 日元（每月月末重置）。</td></tr></tbody></table>
