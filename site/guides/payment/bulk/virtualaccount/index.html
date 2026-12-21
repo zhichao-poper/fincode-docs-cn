@@ -86,6 +86,7 @@
 <ul class="guide-nav-list">
 <li><a href="../index.html">批量支付简介</a></li>
 <li><a href="../card/index.html">卡片支付</a></li>
+<li><a href="../amazonpay/index.html">Amazon Pay</a></li>
 <li><a href="index.html" aria-current="page" class="active">银行转账（虚拟账户）</a></li>
 </ul>
 <p class="guide-nav-section"><span>UI 组件</span><i aria-hidden="true"></i></p>
@@ -96,6 +97,7 @@
 <ul class="guide-nav-list">
 <li><a href="../../payment_method/index.html">支付方式简介</a></li>
 <li><a href="../../payment_method/card/index.html">卡片支付</a></li>
+<li><a href="../../payment_method/amazonpay/index.html">Amazon Pay</a></li>
 <li><a href="../../payment_method/directdebit_account/index.html">银行账户自动扣款</a></li>
 <li><a href="../../payment_method/virtualaccount/index.html">固定虚拟账户</a></li>
 <li><a href="../../payment_method/status/index.html">查看支付方式状态</a></li>
@@ -168,6 +170,15 @@
 <li><a href="../../paypay/restriction/index.html">限制事项</a></li>
 <li><a href="../../paypay/status/index.html">查看支付状态</a></li>
 </ul>
+<p class="guide-nav-section"><span>Amazon Pay</span><i aria-hidden="true"></i></p>
+<ul class="guide-nav-list">
+<li><a href="../../amazonpay/index.html">Amazon Pay 简介</a></li>
+<li><a href="../../amazonpay/setup/index.html">准备接入 Amazon Pay</a></li>
+<li><a href="../../amazonpay/execution/index.html">执行支付处理</a></li>
+<li><a href="../../amazonpay/operation/index.html">运营示例</a></li>
+<li><a href="../../amazonpay/status/index.html">查看支付状态</a></li>
+<li><a href="../../amazonpay/restriction/index.html">限制事项</a></li>
+</ul>
 <p class="guide-nav-section"><span>订阅</span><i aria-hidden="true"></i></p>
 <ul class="guide-nav-list">
 <li><a href="../../subscription/index.html">订阅简介</a></li>
@@ -212,7 +223,7 @@
 <ol>
 <li>将需要批量签发账户的虚拟账户支付信息汇总为 JSON 文件。</li>
 <li><span class="inline-api">调用登记批量支付</span>接口，上传 JSON 文件。<code>process_plan_date</code>（计划处理日期）可以用来预约签发。不指定时会立即处理。</li>
-<li>fincode 检查上传数据的格式。检查完成后，批量支付状态变为<code>確認済み（CHECKED）</code>。</li>
+<li>fincode 检查上传数据的格式。检查完成后，批量支付状态变为<code>登録済み（CHECKED）</code>。</li>
 <li><code>process_plan_date</code>到达指定时间后，系统开始为每笔支付签发并分配虚拟账户。</li>
 <li>全部处理完成后，批量支付状态变为<code>完了（COMPLETED）</code>。各笔支付信息变为<code>支払い待ち（AWAITING_CUSTOMER_PAYMENT）</code>状态，分别等待向各自的虚拟账户转账。</li>
 <li>买家向虚拟账户转账后，会像普通虚拟账户支付一样发送 Webhook 事件通知。</li>
@@ -336,7 +347,7 @@
 
 
 
-<table><thead><tr><th align="left">状态名称</th><th align="left">状态</th><th align="left">说明</th></tr></thead><tbody><tr><td align="left">检查中</td><td align="left">CHECKING</td><td align="left">正在检查上传数据的格式。</td></tr><tr><td align="left">已检查</td><td align="left">CHECKED</td><td align="left">数据检查已完成，正在等待计划处理日期。只有此状态可以删除。</td></tr><tr><td align="left">处理中</td><td align="left">RUNNING</td><td align="left">正在签发和分配虚拟账户。</td></tr><tr><td align="left">已完成</td><td align="left">COMPLETED</td><td align="left">全部处理完成。</td></tr><tr><td align="left">错误</td><td align="left">ERROR</td><td align="left">检查数据时发生错误。</td></tr></tbody></table>
+<table><thead><tr><th align="left">状态名称</th><th align="left">状态</th><th align="left">说明</th></tr></thead><tbody><tr><td align="left">检查中</td><td align="left">CHECKING</td><td align="left">正在检查上传数据的格式。</td></tr><tr><td align="left">已登记</td><td align="left">CHECKED</td><td align="left">数据检查已完成，正在等待计划处理日期。只有此状态可以删除。</td></tr><tr><td align="left">处理中</td><td align="left">RUNNING</td><td align="left">正在签发和分配虚拟账户。</td></tr><tr><td align="left">已完成</td><td align="left">COMPLETED</td><td align="left">全部处理完成。</td></tr><tr><td align="left">错误</td><td align="left">ERROR</td><td align="left">检查数据时发生错误。</td></tr></tbody></table>
 <p>※如果上传的 JSON 文件含有无效数据等，哪怕只有一笔出错，整个批量支付也会变为<code>エラー（ERROR）</code>状态。</p>
 <h3 id="一括決済ステータス遷移">批量支付状态转换</h3>
 <p>下表列出各操作后的状态。“－”表示没有对应的结果或操作。</p>
@@ -387,7 +398,7 @@
 
 
 
-<table><thead><tr><th align="left">操作</th><th align="left">操作结果</th><th align="left">操作前状态</th><th align="left">操作后状态</th></tr></thead><tbody><tr><td align="left">登记批量支付</td><td align="left">成功</td><td align="left">－</td><td align="left">检查中</td></tr><tr><td align="left">检查完成</td><td align="left">成功</td><td align="left">检查中</td><td align="left">已检查</td></tr><tr><td align="left"></td><td align="left">错误</td><td align="left">检查中</td><td align="left">错误</td></tr><tr><td align="left">到达计划处理日期</td><td align="left">－</td><td align="left">已检查</td><td align="left">处理中</td></tr><tr><td align="left">全部处理完成</td><td align="left">－</td><td align="left">处理中</td><td align="left">已完成</td></tr><tr><td align="left">删除批量支付</td><td align="left">成功</td><td align="left">已检查</td><td align="left">（已删除）</td></tr></tbody></table>
+<table><thead><tr><th align="left">操作</th><th align="left">操作结果</th><th align="left">操作前状态</th><th align="left">操作后状态</th></tr></thead><tbody><tr><td align="left">登记批量支付</td><td align="left">成功</td><td align="left">－</td><td align="left">检查中</td></tr><tr><td align="left">检查完成</td><td align="left">成功</td><td align="left">检查中</td><td align="left">已登记</td></tr><tr><td align="left"></td><td align="left">错误</td><td align="left">检查中</td><td align="left">错误</td></tr><tr><td align="left">到达计划处理日期</td><td align="left">－</td><td align="left">已登记</td><td align="left">处理中</td></tr><tr><td align="left">全部处理完成</td><td align="left">－</td><td align="left">处理中</td><td align="left">已完成</td></tr><tr><td align="left">删除批量支付</td><td align="left">成功</td><td align="left">已登记</td><td align="left">（已删除）</td></tr></tbody></table>
 <h3 id="detail-status">批量支付明细状态列表</h3>
 <p>批量支付内的各笔支付信息（批量支付明细）可处于以下状态。</p>
 
@@ -472,7 +483,7 @@
 
 
 
-<table><thead><tr><th align="left">限制项目</th><th align="left">说明</th></tr></thead><tbody><tr><td align="left">批量支付后的单笔支付操作</td><td align="left">批量签发后，取消虚拟账户支付等操作使用与普通虚拟账户支付相同的 API。</td></tr><tr><td align="left">标识生成来源</td><td align="left">通过批量支付签发的各笔支付信息，均记录了生成该笔支付的批量支付 ID（<code>bulk_payment_id</code>）。</td></tr><tr><td align="left">可以删除的状态</td><td align="left"><code>確認済み（CHECKED）</code>状态的批量支付可以删除。</td></tr></tbody></table>
+<table><thead><tr><th align="left">限制项目</th><th align="left">说明</th></tr></thead><tbody><tr><td align="left">批量支付后的单笔支付操作</td><td align="left">批量签发后，取消虚拟账户支付等操作使用与普通虚拟账户支付相同的 API。</td></tr><tr><td align="left">标识生成来源</td><td align="left">通过批量支付签发的各笔支付信息，均记录了生成该笔支付的批量支付 ID（<code>bulk_payment_id</code>）。</td></tr><tr><td align="left">可以删除的状态</td><td align="left"><code>登録済み（CHECKED）</code>状态的批量支付可以删除。</td></tr></tbody></table>
 
           </article>
           <p class="guide-source-note">本页为非官方中文翻译；如有歧义，请以<a href="https://docs.fincode.jp/payment/bulk/virtualaccount" target="_blank" rel="noreferrer">官方日文原文</a>为准。</p>

@@ -1,0 +1,96 @@
+<h1 id="決済処理を実行する">执行支付处理</h1>
+<p>在 fincode 的 Amazon Pay 支付流程中，购买者点击页面上放置的 Amazon Pay 按钮后，在 Amazon 页面上完成认证和确认，然后进行支付处理。</p>
+<h2 id="sample-web">网站示例代码（JavaScript）</h2>
+<p>以下示例演示如何把<a href="#api-input-case">使用执行支付 API</a>步骤中的第 2～5 步接入网站。</p>
+<p>Amazon Pay 按钮使用 Amazon 提供的<code>checkout.js</code>显示。点击按钮时执行 fincode 的<span class="inline-api">执行支付</span>，再将购买者跳转到返回的<code>決済開始URL(start_url)</code>。向 Amazon 传递付款信息由 fincode 负责，商户无需自行生成 Amazon Pay 的请求数据（payload）或签名。</p>
+<p>※ Amazon Pay 按钮的详细规格，请参阅 Amazon Pay 的<a href="https://developer.amazon.com/ja/docs/amazon-pay-apb-checkout/add-the-amazon-pay-button.html" rel="nofollow noopener noreferrer" target="_blank">添加 Amazon Pay 按钮</a>。</p>
+<h3 id="setting-values">需要设置的值</h3>
+<table><thead><tr><th align="left">设置位置</th><th align="left">项目</th><th align="left">设置值</th></tr></thead><tbody><tr><td align="left">Amazon Pay 按钮</td><td align="left"><code>merchantId</code></td><td align="left">商户 ID（Merchant ID，见下文）</td></tr><tr><td align="left">Amazon Pay 按钮</td><td align="left"><code>ledgerCurrency</code></td><td align="left"><code>JPY</code>（固定）</td></tr><tr><td align="left">Amazon Pay 按钮</td><td align="left"><code>checkoutLanguage</code></td><td align="left"><code>ja_JP</code>（固定）</td></tr><tr><td align="left">Amazon Pay 按钮</td><td align="left"><code>sandbox</code></td><td align="left">测试环境为<code>true</code>，生产环境为<code>false</code></td></tr><tr><td align="left">Amazon Pay 按钮</td><td align="left"><code>productType</code></td><td align="left">与执行支付的<code>product_type</code>保持一致：<code>pay_only</code>时为<code>PayOnly</code>，<code>pay_and_ship</code>时为<code>PayAndShip</code></td></tr><tr><td align="left">Amazon Pay 按钮</td><td align="left"><code>placement</code></td><td align="left">放置按钮的页面类型（<code>Home</code> / <code>Product</code> / <code>Cart</code> / <code>Checkout</code> / <code>Other</code>）</td></tr><tr><td align="left">Amazon Pay 按钮</td><td align="left"><code>buttonColor</code></td><td align="left">按钮颜色（<code>Gold</code> / <code>LightGray</code> / <code>DarkGray</code>）</td></tr><tr><td align="left">执行支付</td><td align="left"><code>Authorization</code>请求头</td><td align="left"><code>Bearer {パブリックキー}</code></td></tr><tr><td align="left">执行支付</td><td align="left"><code>id</code> / <code>access_id</code></td><td align="left">登记支付响应中返回的<code>オーダーID(id)</code>和<code>取引ID(access_id)</code></td></tr><tr><td align="left">执行支付</td><td align="left"><code>redirect_url</code></td><td align="left">购买者在 Amazon 页面完成操作后返回的商户 URL</td></tr><tr><td align="left">执行支付</td><td align="left"><code>note_to_buyer</code></td><td align="left">面向购买者的联系方式信息（请参阅<a href="/payment/amazonpay/setup">准备接入 Amazon Pay</a>）</td></tr></tbody></table>
+<p>※ <code>merchantId</code>可以在控制面板的支付服务设置画面中，通过 Amazon Pay 的“设置”按钮获取。前提是 Amazon Pay 审核已通过。<br>
+※ 如果<code>productType</code>与<code>product_type</code>不一致，Amazon 页面上会出现错误。</p>
+<h3 id="1-決済登録">1. 登记支付</h3>
+<p>登记支付需要使用私钥，因此请从商户服务器执行。</p>
+<p>将<code>pay_type</code>指定为<code>Amazonpay</code>执行<span class="inline-api">登记支付</span>，并把响应中的<code>オーダーID(id)</code>和<code>取引ID(access_id)</code>传给购买手续页面。请求项目请参阅<a href="/api#tag/%E6%B1%BA%E6%B8%88/operation/createPayment">API 参考文档（登记支付）</a>。</p>
+<h3 id="2-amazon-payボタンの表示から決済開始urlへの遷移まで">2. 从显示 Amazon Pay 按钮到跳转至支付开始 URL</h3>
+<p>在购买手续页面中加载 Amazon 提供的<code>checkout.js</code>，并准备用于显示 Amazon Pay 按钮的元素。</p>
+<div class="nuxt-content-highlight"><pre class="line-numbers language-html"><code>&lt;!-- Amazon Payのcheckout.jsを読み込む --&gt;
+&lt;script src="https://static-fe.payments-amazon.com/checkout.js"&gt;&lt;/script&gt;
+
+&lt;!-- Amazon Payボタンを表示する要素 --&gt;
+&lt;div id="AmazonPayButton"&gt;&lt;/div&gt;
+</code></pre></div>
+<p>接着，接入按钮的显示，以及点击按钮时的处理。</p>
+<ol>
+<li>使用<code>amazon.Pay.renderButton</code>显示 Amazon Pay 按钮。设置值见<a href="#setting-values">需要设置的值</a>表格。由于点击按钮后要插入商户自己的处理（执行支付），因此不指定<code>createCheckoutSessionConfig</code>。</li>
+<li>点击按钮时（<code>onClick</code>），使用公钥执行 fincode 的<span class="inline-api">执行支付</span>。请求项目请参阅<a href="/api#tag/%E6%B1%BA%E6%B8%88/operation/executePayment">API 参考文档（执行支付）</a>。</li>
+<li>执行支付成功后，将购买者跳转到响应中的<code>決済開始URL(start_url)</code>。之后由 fincode 将购买者跳转到 Amazon 页面。</li>
+<li>执行支付出错时，请在商户页面显示错误。</li>
+</ol>
+<div class="nuxt-content-highlight"><pre class="line-numbers language-js"><code>const FINCODE_API_URL = 'https://api.test.fincode.jp'; // 本番環境は https://api.fincode.jp
+const PUBLIC_KEY = '{パブリックキー}';
+const ORDER_ID = '{決済登録で返却されたid}';
+const ACCESS_ID = '{決済登録で返却されたaccess_id}';
+const PRODUCT_TYPE = 'pay_only'; // 'pay_only' または 'pay_and_ship'
+
+/**
+ * Amazon Payボタンを表示する
+ * ボタンの押下後にショップの処理を挟むため、createCheckoutSessionConfigは指定しません
+ */
+const amazonPayButton = amazon.Pay.renderButton('#AmazonPayButton', {
+  merchantId: '{マーチャントID}', // 管理画面の決済サービス設定画面（Amazon Payの「設定」ボタン）で確認した値
+  ledgerCurrency: 'JPY', // 固定値: JPY
+  sandbox: true, // テスト環境はtrue、本番環境はfalse
+  checkoutLanguage: 'ja_JP', // 固定値: ja_JP
+  productType: PRODUCT_TYPE === 'pay_and_ship' ? 'PayAndShip' : 'PayOnly', // product_typeに合わせる
+  placement: 'Checkout',
+  buttonColor: 'Gold'
+});
+
+/**
+ * Amazon Payボタンが押下されたときの処理
+ * 決済実行を行い、返却された決済開始URL(start_url)へ遷移させます
+ */
+amazonPayButton.onClick(async () =&gt; {
+  const response = await fetch(`${FINCODE_API_URL}/v1/payments/${ORDER_ID}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${PUBLIC_KEY}`
+    },
+    body: JSON.stringify({
+      pay_type: 'Amazonpay',
+      access_id: ACCESS_ID,
+      product_type: PRODUCT_TYPE,
+      redirect_url: 'https://shop.example.com/complete',
+      note_to_buyer: 'https://shop.example.com info@example.com 03-1234-5678 平日10:00-18:00'
+      // product_typeがpay_and_shipの場合は、配送先住所(amazonpay_shipping)も指定します
+    })
+  });
+  const payment = await response.json();
+
+  if (!response.ok) {
+    // エラー時の処理（ショップの画面でエラーを表示するなど）
+    console.error(payment);
+    return;
+  }
+
+  // 決済開始URL(start_url)へ遷移します。以降はfincodeがAmazonの画面へ遷移させます
+  window.location.href = payment.start_url;
+});
+</code></pre></div>
+<p>※ <code>決済開始URL(start_url)</code>只能访问 1 次，并且有访问期限（默认为执行支付后 120 秒）。期限可以通过执行支付的<code>redirect_term_sec</code>修改。</p>
+<h2 id="api-input-case">使用执行支付 API</h2>
+<p><img alt="使用执行支付 API" src="/assets/images/amazonpay/payment_amazonpay.png"></p>
+<ol>
+<li>购买者选择 Amazon Pay 作为付款方式。</li>
+<li>商户执行 fincode 的<span class="inline-api">登记支付</span>，并向购买者显示 Amazon Pay 按钮。</li>
+<li>购买者点击 Amazon Pay 按钮。</li>
+<li>商户执行 fincode 的<span class="inline-api">执行支付</span>，fincode 返回<code>決済開始URL(start_url)</code>。</li>
+<li>商户将购买者重定向到<code>決済開始URL(start_url)</code>。</li>
+<li>fincode 将购买者跳转到 Amazon 页面。</li>
+<li>购买者在 Amazon 页面登录 Amazon 账户，确认付款方式后付款。付款后返回 fincode。</li>
+<li>fincode 接收付款结果。</li>
+<li>fincode 在 Amazon 一侧确定付款结果，并将对象交易设为预授权或销售额已确认。购买者跳转到<code>リダイレクトURL(redirect_url)</code>。</li>
+<li>fincode 向商户发送结果通知。</li>
+</ol>
+<p>※付款失败，或购买者在 Amazon 页面中止付款时，购买者同样会跳转到<code>リダイレクトURL(redirect_url)</code>，交易变为支付失败。</p>

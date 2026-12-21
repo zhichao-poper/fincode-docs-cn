@@ -9,7 +9,7 @@
 - 原文来源：[fincode API Reference](https://docs.fincode.jp/api)
 - 上游规格：OpenAPI 3.0.2 / fincode API 1.4.0
 - REST API Reference 已完成全量翻译
-- 指南共 133 篇，覆盖入门 11 篇、支付 83 篇、业务管理 14 篇、平台 8 篇、开发者支持 7 篇、买家服务 7 篇、SDK 2 篇、示例 1 篇
+- 指南共 141 篇，覆盖入门 11 篇、支付 91 篇、业务管理 14 篇、平台 8 篇、开发者支持 7 篇、买家服务 7 篇、SDK 2 篇、示例 1 篇
 - 错误码一览、fincode JS 与 SDK 接口参考链接至官方站点
 
 ## 翻译原则

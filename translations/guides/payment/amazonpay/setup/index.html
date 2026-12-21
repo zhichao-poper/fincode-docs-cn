@@ -1,0 +1,28 @@
+<h1 id="amazon-payを組み込む準備">准备接入 Amazon Pay</h1>
+<h2 id="production-setting">设置面向购买者的联系事项（note_to_buyer）</h2>
+<p>在 fincode 中使用 Amazon Pay 时，执行支付和登记支付方式时必须指定面向购买者的联系事项（<code>note_to_buyer</code>）。测试环境和生产环境都需要指定。<br>
+指定支付方式 ID 执行支付时（包括批量支付）可以省略；省略时使用登记在支付方式中的值。</p>
+<h3 id="note_to_buyerとは">什么是 note_to_buyer</h3>
+<p>这是在使用 Amazon Pay 的交易中，向购买者单独传达联系事项的附加参数。<br>
+设置的内容会显示在发送给购买者的各类确认邮件，以及 Amazon Pay 个人页面（订单详情）的“备注”栏中。</p>
+<h3 id="本パラメータの設定について">关于本参数的设置</h3>
+<p>在 Amazon 一侧的持续审核（定期监控等）中，如果在通知邮件或个人页面上无法确认店铺的联系方式，将成为需要整改的对象。<br>
+另外，为了让购买者能直接联系店铺，本参数的值中请务必包含“店铺 URL”和“咨询用邮箱地址”这两项。</p>
+<p>fincode 会在指定值的末尾加上一句日文固定文字（意为“请向此处咨询。”）后发送给 Amazon。购买者看到的内容会包含这句文字。</p>
+<table><thead><tr><th align="left">项目</th><th align="left">内容</th></tr></thead><tbody><tr><td align="left">对象参数</td><td align="left"><code>note_to_buyer</code>（“店铺 URL”和“咨询用邮箱地址”）</td></tr><tr><td align="left">字数限制</td><td align="left">最多 240 个字符<br>※加上末尾附加的上述固定文字（15 个字符）后为 255 个字符。</td></tr><tr><td align="left">不可使用的字符</td><td align="left">换行</td></tr><tr><td align="left">设置内容（示例）</td><td align="left"><code>https://shop.example.com/contact , 123@example.com</code></td></tr><tr><td align="left">向购买者显示的内容（示例）</td><td align="left"><code>https://shop.example.com/contact , 123@example.comこちらにお問い合わせください。</code><br>※附加文字紧跟在指定值之后。如需分隔，请在值的末尾加上空格等字符。</td></tr></tbody></table>
+<h2 id="amazonpay-button">显示 Amazon Pay 按钮</h2>
+<p>为了让购买者能选择 Amazon Pay 作为支付方式，请在电商网站的购买画面（结账画面）放置 Amazon Pay 按钮。<br>
+流程是：电商网站确定收货地址和请款金额后，在购买者点击按钮时跳转到 fincode 的支付画面（<code>start_url</code>）。</p>
+<p>请使用 Amazon Pay 官方 JavaScript SDK（<code>checkout.js</code>）绘制按钮，并在购买者点击按钮时重定向到 fincode“执行支付”API 响应中的 <code>start_url</code>。</p>
+<p>从显示按钮到跳转至 <code>start_url</code> 的接入方法，请参阅<a href="/payment/amazonpay/execution#sample-web">执行支付处理</a>中的示例代码。<br>
+按钮设计规范等 Amazon Pay 按钮的详细规格，请参阅 <a href="https://developer.amazon.com/ja/docs/amazon-pay-apb-checkout/add-the-amazon-pay-button.html" rel="nofollow noopener noreferrer" target="_blank">Amazon Pay 官方文档（添加 Amazon Pay 按钮）</a>。</p>
+<p>另外，为了向购买者清楚说明 Amazon Pay 的使用方法，建议在 Amazon Pay 按钮下方放置以下任意一种内容。</p>
+<p><strong>放置文字说明时</strong><br>
+请参考以下示例文字，在按钮下方放置说明。</p>
+<blockquote>
+<p>这是一种使用 Amazon 账户中登记的付款方式，即可简单便捷购物的支付服务。<br>
+可以使用 Amazon 账户中登记的信用卡信息完成购买。</p>
+</blockquote>
+<p><strong>放置横幅时</strong><br>
+请从以下页面获取官方横幅，并放置在按钮下方。<br>
+<a href="https://pay.amazon.co.jp/business/welcome?utm_campaign=From_merchant_integration&amp;utm_medium=AP&amp;utm_source=APwebsite&amp;utm_content=integration&amp;utm_creative=&amp;ld=APJPAPA-From_merchant_integration-APwebsite-23Q4" rel="nofollow noopener noreferrer" target="_blank">点此进入 Amazon Pay 官方横幅下载页面</a></p>
