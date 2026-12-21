@@ -118,6 +118,7 @@ scripts/audit.py               校验结构一致性与遗漏
 scripts/sync_guides.py         更新指南日文源与图片
 scripts/build_guides.py        生成指南静态页面
 scripts/audit_guides.py        校验指南范围、结构、字面量与本地链接
+scripts/check_upstream.py      检查上游 OpenAPI 与清单内指南正文是否变化（有变化退出码 1）
 site/                           GitHub Pages 静态站
 ```
 
