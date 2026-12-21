@@ -32,6 +32,7 @@ tag_names:
   社印: 公司印章
   Webhook設定: Webhook 设置
   Webhook_通知仕様: Webhook 通知规范
+  プラットフォーム控除: 平台扣除
 
 tag_group_names:
   Getting Started: 开始使用
@@ -1212,6 +1213,1423 @@ exact_string_groups:
       - `0`：不发送邮件（默认）
       - `1`：发送邮件
     "このインボイス情報に対する口座振替の口座情報 この口座から引き落とし完了することでインボイスによる請求に対して支払いできます。": 当前账单的自动扣款账户信息。从该账户成功扣款后，即视为当前账单已支付。
+  account_details_20261218:
+    ? |-
+      売上入金の内訳サマリー。\
+      `type`ごとの集計を3件、`type`の昇順で常に返します。該当する取引がない場合は各値が`0`になります。
+    : |-
+      销售款入账的明细汇总。
+      始终按 `type` 升序返回 3 条按 `type` 汇总的结果；没有对应交易时，各值为 `0`。
+    ? |-
+      内訳の種別
+
+      - `1`: 決済などにかかる手数料
+      - `2`: プラットフォーム利用料（月末）。控除に失敗した明細も含みます。
+      - `3`: プラットフォーム利用料（入金）。控除に失敗した明細も含みます。
+    : |-
+      明细类型。
+
+      - `1`：支付等产生的手续费
+      - `2`：平台使用费（月末），包含扣除失败的明细
+      - `3`：平台使用费（入账），包含扣除失败的明细
+    ? |-
+      消費税額
+    : 消费税金额。
+  amazonpay:
+    ? |-
+      プロダクトタイプ\
+      Amazon Payのチェックアウト画面で購入者から取得する情報の種類を指定します。
+
+      - `pay_only`：支払いのみ（配送先住所を取得しない）
+      - `pay_and_ship`：支払いと配送（配送先住所を取得する）
+    : |-
+      产品类型。
+      指定在 Amazon Pay 结账页面向购买者获取的信息种类。
+
+      - `pay_only`：仅支付（不获取收货地址）
+      - `pay_and_ship`：支付并配送（获取收货地址）
+    ? |-
+      <span class="smallText">※ `pay_type = "Amazonpay"`（この決済手段登録がAmazon Payの利用承諾である）のとき必須</span>
+    : <span class="smallText">当 `pay_type = "Amazonpay"`（即本次支付方式登记为 Amazon Pay 使用授权）时必填。</span>
+    ? |-
+      プロダクトタイプ\
+      Amazon Payのチェックアウト画面で購入者から取得する情報の種類です。決済手段の登録では`pay_only`（支払いのみ。配送先住所を取得しない）のみ指定できます。
+    : |-
+      产品类型。
+      在 Amazon Pay 结账页面向购买者获取的信息种类。登记支付方式时只能指定 `pay_only`（仅支付，不获取收货地址）。
+    ? |-
+      リダイレクト開始期限秒\
+      <span class="smallText">※ `pay_type = "Amazonpay"`のとき指定できます</span>\
+      `redirect_url`へのアクセス期限を秒数で指定します。指定できる範囲は`1`〜`86400`（1日）です。指定しなかった場合は`120`（秒）が設定されます。
+    : |-
+      重定向开始期限（秒）。
+      <span class="smallText">仅当 `pay_type = "Amazonpay"` 时可以指定。</span>
+      以秒数指定 `redirect_url` 的访问期限，可指定范围为 `1`～`86400`（1 天）。未指定时设为 `120`（秒）。
+    ? |-
+      （`pay_type ="Card" / "Directdebit" / "Amazonpay"`の場合のみ利用可能）\
+      加盟店戻りURL（成功時）\
+      購入者がアクションを完了し、決済手段の登録に成功した際にリダイレクトされるURLです。\
+      POSTメソッドでリダイレクトがされます。\
+      \
+      <span class="smallText">※ `pay_type = Amazonpay`の場合、決済手段の登録では必須です。購入者がAmazon Pay上での操作を終えると、利用承諾の成否や購入者による中止にかかわらず、このURLへPOSTメソッドで戻ります。利用承諾の結果は`status`または結果通知（Webhook）で判定してください。</span>
+    : |-
+      （仅适用于 `pay_type = "Card"`、`"Directdebit"` 或 `"Amazonpay"`）
+      商户成功回跳 URL。
+      购买者完成操作并成功登记支付方式后重定向至此 URL，重定向使用 POST 方法。
+
+      <span class="smallText">当 `pay_type = Amazonpay` 时，登记支付方式必须指定本字段。购买者在 Amazon Pay 上结束操作后，无论使用授权成功与否、购买者是否中途放弃，都会以 POST 方法返回此 URL。请通过 `status` 或结果通知（Webhook）判断使用授权的结果。</span>
+    ? |-
+      決済手段の個別停止フラグ\
+      審査OKのまま、この決済手段の利用を個別に停止しているかを表します。現時点ではAmazon Payのみが停止の対象です。
+
+      - `true`: 停止中
+      - `false`: 停止していない
+    : |-
+      支付方式单独停用标志。
+      表示在审核通过的状态下，是否已单独停用该支付方式。目前只有 Amazon Pay 属于停用对象。
+
+      - `true`：已停用
+      - `false`：未停用
+    ? |-
+      決済手段の個別停止日\
+      `suspended`が`true`の場合のみ値が入ります。\
+      形式：`yyyy/MM/dd`
+    : |-
+      支付方式单独停用日期。
+      仅当 `suspended` 为 `true` 时有值。
+      格式：`yyyy/MM/dd`
+    ? |-
+      決済種別    この決済で利用する決済手段です。
+
+      - `Amazonpay`: Amazon Pay
+    : |-
+      支付类型。当前支付使用的支付方式。
+
+      - `Amazonpay`：Amazon Pay
+    ? |-
+      利用金額\
+      指定した金額で売上を確定します。指定しなかった場合は登録済みの金額で売上を確定します（`tax`の指定は無視されます）。
+    : |-
+      使用金额。
+      按指定金额确认销售额。未指定时按已登记的金额确认销售额（此时忽略 `tax` 的指定）。
+    ? |-
+      税送料\
+      `amount`を指定した場合に併せて指定します。`amount`を指定して`tax`を指定しなかった場合は`0`が設定されます。
+    : |-
+      税费及运费。
+      指定 `amount` 时一并指定。指定了 `amount` 但未指定 `tax` 时设为 `0`。
+    ? |-
+      変更後の利用金額\
+      `tax`との合計値が7桁以内である必要があります。
+    : |-
+      变更后的使用金额。
+      与 `tax` 的合计值必须在 7 位数以内。
+    ? |-
+      変更後の税送料\
+      指定しなかった場合は`0`で更新されます。
+    : |-
+      变更后的税费及运费。
+      未指定时更新为 `0`。
+    ? |-
+      利用金額\
+      `tax`との合計値が7桁以内である必要があります。0円は指定できません。
+    : |-
+      使用金额。
+      与 `tax` 的合计值必须在 7 位数以内，不能指定 0 日元。
+    ? |-
+      オーダーID\
+      指定しなかった場合はfincodeが自動採番します。
+    : |-
+      订单 ID。
+      未指定时由 fincode 自动编号。
+    ? |-
+      税送料\
+      `amount`との合計値が7桁以内である必要があります。指定しなかった場合は`0`が設定されます。
+    : |-
+      税费及运费。
+      与 `amount` 的合计值必须在 7 位数以内。未指定时设为 `0`。
+    ? |-
+      顧客ID\
+      購入者となる顧客のIDです。\
+      <span class="smallText">※ 登録済みの決済手段を用いた決済（随時決済）を行う場合は必須</span>
+    : |-
+      客户 ID。
+      作为购买者的客户 ID。
+      <span class="smallText">使用已登记的支付方式进行支付（随时支付）时必填。</span>
+    ? |-
+      事業者名\
+      購入者のAmazon Pay画面および注文履歴に表示される事業者名を指定します。\
+      <span class="smallText">※ 最大50バイト。<br />※ 指定しなかった場合は、本番環境申請時に登録した「明細書表記」の値が設定されます（50バイトを超える部分は切り捨てられます）。<br />※ 登録済みの決済手段を用いた決済（随時決済）で指定しなかった場合は、決済手段の登録時に指定した値が使用されます。</span>
+    : |-
+      商户名称。
+      指定显示在购买者的 Amazon Pay 页面和订单记录中的商户名称。
+      <span class="smallText">最多 50 字节。<br />未指定时，使用申请生产环境时登记的“账单显示名称”（超过 50 字节的部分会被截断）。<br />使用已登记的支付方式进行支付（随时支付）且未指定时，使用登记支付方式时指定的值。</span>
+    ? |-
+      購入者へのお問い合わせ先情報\
+      ショップURL、問い合わせメールアドレス、問い合わせ電話番号、問い合わせ受付時間の順に、半角スペースで結合した値を指定してください。\
+      設定方法は[購入者向け連絡事項（note_to_buyer）の設定](https://docs.fincode.jp/payment/amazonpay/setup#production-setting)を参照してください。\
+      ショップURLには、購入者が実際に買い物をしたサイトのショップURLを入力してください。\
+      ここで設定した内容は、Amazonから送信される「注文完了メール」およびAmazonの「注文履歴」に表示され、購入者へのお問い合わせ先情報として表示されます。\
+      <span class="smallText">※ 決済手段IDを指定しない場合は必須<br />※ 登録済みの決済手段を用いた決済（随時決済）で指定しなかった場合は、決済手段の登録時に指定した値が使用されます。<br />※ 専用サイトがない場合は、取扱商材やサービス内容が確認できるWebサイトのURLを設定してください。<br />※ 最大240文字。改行は使用できません。<br />※ 末尾に「こちらにお問い合わせください。」という固定文言が表示されます。</span>
+    : |-
+      面向购买者的联系方式信息。
+      请按商户网站 URL、咨询邮箱地址、咨询电话号码、咨询受理时间的顺序，用半角空格连接后指定。
+      设置方法请参阅[面向购买者的联系事项（note_to_buyer）设置](https://docs.fincode.jp/payment/amazonpay/setup#production-setting)。
+      商户网站 URL 请填写购买者实际购物的网站 URL。
+      此处设置的内容会显示在 Amazon 发送的“订单完成邮件”和 Amazon 的“订单记录”中，作为面向购买者的联系方式信息。
+      <span class="smallText">未指定支付方式 ID 时必填。<br />使用已登记的支付方式进行支付（随时支付）且未指定时，使用登记支付方式时指定的值。<br />没有专用网站时，请设置能够确认所售商品或服务内容的网站 URL。<br />最多 240 个字符，不能使用换行。<br />末尾会显示固定文字“こちらにお問い合わせください。”（请联系此处）。</span>
+    ? |-
+      決済手段ID\
+      請求に使用する決済手段のIDです。\
+      <span class="smallText">※ 登録済みの決済手段を用いた決済（随時決済）を行う場合は必須</span>
+    : |-
+      支付方式 ID。
+      用于扣款的支付方式 ID。
+      <span class="smallText">使用已登记的支付方式进行支付（随时支付）时必填。</span>
+    ? |-
+      プロダクトタイプ\
+      Amazon Payのチェックアウト画面で購入者から取得する情報の種類を指定します。
+
+      - `pay_only`：支払いのみ（配送先住所を取得しない）
+      - `pay_and_ship`：支払いと配送（配送先住所を取得する）
+
+      <span class="smallText">※ 決済手段IDを指定しない場合は必須。決済手段IDを指定した場合は指定できません。</span>
+    : |-
+      产品类型。
+      指定在 Amazon Pay 结账页面向购买者获取的信息种类。
+
+      - `pay_only`：仅支付（不获取收货地址）
+      - `pay_and_ship`：支付并配送（获取收货地址）
+
+      <span class="smallText">未指定支付方式 ID 时必填；指定了支付方式 ID 时不能指定。</span>
+    ? |-
+      請求先情報\
+      購入者のAmazon Payアカウントに登録されている請求先住所です。\
+      <span class="smallText">※ 決済 取得（`GET /v1/payments/{id}`）のレスポンスでのみ返却されます。</span>
+    : |-
+      账单地址信息。
+      购买者 Amazon Pay 账户中登记的账单地址。
+      <span class="smallText">仅在获取支付（`GET /v1/payments/{id}`）的响应中返回。</span>
+    ? |-
+      Amazon バイヤーID\
+      購入者のAmazon Payアカウントを一意に識別するIDです。
+    : |-
+      Amazon 买家 ID。
+      唯一标识购买者 Amazon Pay 账户的 ID。
+    ? |-
+      Amazon チャージID\
+      Amazon Payのチャージ（Charge）のIDです。
+    : |-
+      Amazon Charge ID。
+      Amazon Pay 扣款（Charge）的 ID。
+    ? |-
+      Amazon チャージパーミッションID\
+      Amazon Payのチャージパーミッション（Charge Permission）のIDです。
+    : |-
+      Amazon Charge Permission ID。
+      Amazon Pay 扣款许可（Charge Permission）的 ID。
+    ? |-
+      Amazon チェックアウトセッションID\
+      Amazon Payのチェックアウトセッション（Checkout Session）のIDです。
+    : |-
+      Amazon Checkout Session ID。
+      Amazon Pay 结账会话（Checkout Session）的 ID。
+    ? |-
+      Amazon Pay 理由コード\
+      Amazon Payでの処理が失敗した際に、その理由を示すコードです。
+    : |-
+      Amazon Pay 原因码。
+      Amazon Pay 处理失败时表示失败原因的代码。
+    ? |-
+      Amazon 返金ID\
+      Amazon Payの返金（Refund）のIDです。
+    : |-
+      Amazon 退款 ID。
+      Amazon Pay 退款（Refund）的 ID。
+    ? |-
+      Amazon Pay 出品者ID\
+      Amazon Payによって発行された出品者（マーチャント）IDです。
+    : |-
+      Amazon Pay 卖家 ID。
+      由 Amazon Pay 发放的卖家（商户）ID。
+    ? |-
+      配送先情報\
+      購入者がAmazon Pay上で選択した配送先住所です。\
+      <span class="smallText">※ 決済 取得（`GET /v1/payments/{id}`）のレスポンスでのみ返却されます。`product_type`が`pay_and_ship`の場合に値が入ります。</span>
+    : |-
+      收货地址信息。
+      购买者在 Amazon Pay 上选择的收货地址。
+      <span class="smallText">仅在获取支付（`GET /v1/payments/{id}`）的响应中返回；`product_type` 为 `pay_and_ship` 时有值。</span>
+    ? |-
+      仮売上の有効期限\
+      仮売上（`AUTHORIZED`）に対して売上確定を行える期限です。\
+      形式：`yyyy/MM/dd HH:mm:ss.SSS`
+    : |-
+      预授权有效期限。
+      可对预授权（`AUTHORIZED`）确认销售额的截止时间。
+      格式：`yyyy/MM/dd HH:mm:ss.SSS`
+    ? |-
+      取引種別
+
+      - `AUTH`：仮売上
+      - `CAPTURE`：即時売上／売上確定
+      - `CANCEL`：キャンセル
+      - `CHANGE`：金額変更
+    : |-
+      交易类型。
+
+      - `AUTH`：预授权
+      - `CAPTURE`：即时确认销售额／确认销售额
+      - `CANCEL`：取消
+      - `CHANGE`：变更金额
+    ? |-
+      事業者名\
+      購入者のAmazon Pay画面および注文履歴に表示される事業者名です。\
+      <span class="smallText">※ 最大50バイト。指定しなかった場合は、本番環境申請時に登録した「明細書表記」の値が設定されます（50バイトを超える部分は切り捨てられます）。</span>
+    : |-
+      商户名称。
+      显示在购买者的 Amazon Pay 页面和订单记录中的商户名称。
+      <span class="smallText">最多 50 字节。未指定时，使用申请生产环境时登记的“账单显示名称”（超过 50 字节的部分会被截断）。</span>
+    ? |-
+      購入者へのお問い合わせ先情報\
+      ショップURL、問い合わせメールアドレス、問い合わせ電話番号、問い合わせ受付時間を半角スペースで結合した値です。\
+      Amazonから送信される「注文完了メール」およびAmazonの「注文履歴」に、購入者へのお問い合わせ先情報として表示されます。\
+      <span class="smallText">※ 最大240文字。<br />※ 末尾に「こちらにお問い合わせください。」という固定文言が表示されます。</span>
+    : |-
+      面向购买者的联系方式信息。
+      由商户网站 URL、咨询邮箱地址、咨询电话号码、咨询受理时间用半角空格连接而成的值。
+      会显示在 Amazon 发送的“订单完成邮件”和 Amazon 的“订单记录”中，作为面向购买者的联系方式信息。
+      <span class="smallText">最多 240 个字符。<br />末尾会显示固定文字“こちらにお問い合わせください。”（请联系此处）。</span>
+    ? |-
+      決済手段ID\
+      随時決済（登録済みの決済手段を用いた決済）の場合に使用した決済手段のIDです。
+    : |-
+      支付方式 ID。
+      随时支付（使用已登记的支付方式进行的支付）时所使用的支付方式 ID。
+    ? |-
+      リダイレクトURL\
+      Amazon Pay上での購入者の操作が完了した際のリダイレクト先URLです。
+    : |-
+      重定向 URL。
+      购买者在 Amazon Pay 上完成操作后重定向到的 URL。
+    ? |-
+      決済開始済みフラグ\
+      購入者がAmazon Pay上での決済を開始したかどうかを示すフラグです。
+
+      - `0`：決済開始未実施
+      - `1`：決済開始済み
+    : |-
+      支付已开始标志。
+      表示购买者是否已在 Amazon Pay 上开始支付。
+
+      - `0`：尚未开始支付
+      - `1`：已开始支付
+    ? |-
+      決済処理開始期限\
+      `start_url`へのアクセス期限です。この期限を過ぎるとAmazon Pay上での決済を開始できません。\
+      形式：`yyyy/MM/dd HH:mm:ss.SSS`
+    : |-
+      支付处理开始期限。
+      `start_url` 的访问期限。超过该期限后无法在 Amazon Pay 上开始支付。
+      格式：`yyyy/MM/dd HH:mm:ss.SSS`
+    ? |-
+      決済開始URL\
+      購入者をこのURLにリダイレクトすることでAmazon Pay上での決済を開始します。\
+      <span class="smallText">※ 都度決済の場合のみ返却されます。</span>
+    : |-
+      支付开始 URL。
+      将购买者重定向至此 URL，即可在 Amazon Pay 上开始支付。
+      <span class="smallText">仅单次支付时返回。</span>
+    ? |-
+      事業者名\
+      購入者のAmazon Pay画面および注文履歴に表示される事業者名を指定します。\
+      <span class="smallText">※ 最大50バイト。指定しなかった場合は、本番環境申請時に登録した「明細書表記」の値が設定されます（50バイトを超える部分は切り捨てられます）。</span>
+    : |-
+      商户名称。
+      指定显示在购买者的 Amazon Pay 页面和订单记录中的商户名称。
+      <span class="smallText">最多 50 字节。未指定时，使用申请生产环境时登记的“账单显示名称”（超过 50 字节的部分会被截断）。</span>
+    ? |-
+      購入者へのお問い合わせ先情報\
+      ショップURL、問い合わせメールアドレス、問い合わせ電話番号、問い合わせ受付時間の順に、半角スペースで結合した値を指定してください。\
+      設定方法は[購入者向け連絡事項（note_to_buyer）の設定](https://docs.fincode.jp/payment/amazonpay/setup#production-setting)を参照してください。\
+      ショップURLには、購入者が実際に買い物をしたサイトのショップURLを入力してください。\
+      ここで設定した内容は、Amazonから送信される「注文完了メール」およびAmazonの「注文履歴」に表示され、購入者へのお問い合わせ先情報として表示されます。\
+      <span class="smallText">※ 専用サイトがない場合は、取扱商材やサービス内容が確認できるWebサイトのURLを設定してください。<br />※ 最大240文字。改行は使用できません。<br />※ 末尾に「こちらにお問い合わせください。」という固定文言が表示されます。</span>
+    : |-
+      面向购买者的联系方式信息。
+      请按商户网站 URL、咨询邮箱地址、咨询电话号码、咨询受理时间的顺序，用半角空格连接后指定。
+      设置方法请参阅[面向购买者的联系事项（note_to_buyer）设置](https://docs.fincode.jp/payment/amazonpay/setup#production-setting)。
+      商户网站 URL 请填写购买者实际购物的网站 URL。
+      此处设置的内容会显示在 Amazon 发送的“订单完成邮件”和 Amazon 的“订单记录”中，作为面向购买者的联系方式信息。
+      <span class="smallText">没有专用网站时，请设置能够确认所售商品或服务内容的网站 URL。<br />最多 240 个字符，不能使用换行。<br />末尾会显示固定文字“こちらにお問い合わせください。”（请联系此处）。</span>
+    ? |-
+      リダイレクト開始期限秒\
+      `start_url`へのアクセス期限を秒数で指定します。\
+      指定できる範囲は`1`〜`86400`（1日）です。指定しなかった場合は`120`（秒）が設定されます。
+    : |-
+      重定向开始期限（秒）。
+      以秒数指定 `start_url` 的访问期限。
+      可指定范围为 `1`～`86400`（1 天）。未指定时设为 `120`（秒）。
+    ? |-
+      リダイレクトURL\
+      Amazon Pay上での購入者の操作が完了した際のリダイレクト先URLです。\
+      <span class="smallText">※ 決済手段IDを指定しない場合は必須</span>
+    : |-
+      重定向 URL。
+      购买者在 Amazon Pay 上完成操作后重定向到的 URL。
+      <span class="smallText">未指定支付方式 ID 时必填。</span>
+    ? |-
+      配送先情報\
+      Amazon Payに引き渡す配送先住所を指定します。\
+      <span class="smallText">※ `product_type`が`pay_and_ship`の場合に指定します。</span>\
+      <span class="smallText">※ この項目で指定した住所への配送が、Amazon Payの保証ポリシーの対象となります。詳しくは[制限事項](https://docs.fincode.jp/payment/amazonpay/restriction)を参照してください。</span>
+    : |-
+      收货地址信息。
+      指定传给 Amazon Pay 的收货地址。
+      <span class="smallText">当 `product_type` 为 `pay_and_ship` 时指定。</span>
+      <span class="smallText">配送到本字段所指定地址的订单属于 Amazon Pay 保障政策的适用范围。详情请参阅[限制事项](https://docs.fincode.jp/payment/amazonpay/restriction)。</span>
+    ? |-
+      仮売上の有効期限（始値）\
+      仮売上の有効期限（`auth_max_date`）を対象に範囲検索を行います。この日付以降に期限を迎える決済情報を取得します。\
+      \
+      形式：`yyyy/MM/dd`
+    : |-
+      预授权有效期限（起始）。
+      以预授权有效期限（`auth_max_date`）为对象进行范围检索，获取在该日期及之后到期的支付信息。
+
+      格式：`yyyy/MM/dd`
+    ? |-
+      仮売上の有効期限（終値）\
+      仮売上の有効期限（`auth_max_date`）を対象に範囲検索を行います。この日付以前に期限を迎える決済情報を取得します。\
+      \
+      形式：`yyyy/MM/dd`
+    : |-
+      预授权有效期限（截止）。
+      以预授权有效期限（`auth_max_date`）为对象进行范围检索，获取在该日期及之前到期的支付信息。
+
+      格式：`yyyy/MM/dd`
+    ? |-
+      キーワード\
+      加盟店自由項目1〜3を対象に部分一致で検索を行います。
+    : |-
+      关键字。
+      对商户自定义字段 1～3 进行部分匹配检索。
+    ? |-
+      課金種別\
+      指定した課金種別の決済情報を取得します。カンマ区切りにすることで複数指定（OR検索）できます。
+
+      - `onetime`: サブスクリプションでない都度払い
+      - `subscription`: サブスクリプション
+      - `bulk`: 一括決済
+    : |-
+      收费类型。
+      获取指定收费类型的支付信息。用逗号分隔可指定多个（OR 检索）。
+
+      - `onetime`：非订阅的单次付款
+      - `subscription`：订阅
+      - `bulk`：批量支付
+    ? |-
+      ソートする項目と順序を指定します。\
+      例： `?sort=updated␣desc,created␣asc`\
+      \
+      ソート可能な項目
+
+      - `status`: ステータス
+      - `process_date`: 処理日時
+      - `total_amount`: 合計金額
+      - `auth_max_date`: 仮売上の有効期限
+      - `created`: 作成日時
+      - `updated`: 更新日時
+
+      <span class="smallText">※ `auth_max_date`を昇順で指定した場合、値が設定されていない決済情報は最後に並びます。</span>
+    : |-
+      指定排序项目和顺序。
+      示例：`?sort=updated␣desc,created␣asc`
+
+      可排序项目：
+
+      - `status`：状态
+      - `process_date`：处理时间
+      - `total_amount`：合计金额
+      - `auth_max_date`：预授权有效期限
+      - `created`：创建时间
+      - `updated`：更新时间
+
+      <span class="smallText">按升序指定 `auth_max_date` 时，未设置该值的支付信息排在最后。</span>
+    ? |-
+      決済ステータス\
+      指定したステータスの決済情報を取得します。カンマ区切りにすることで複数指定（OR検索）できます。
+
+      - `UNPROCESSED`: 未処理
+      - `AWAITING_CUSTOMER_PAYMENT`: 購入者の支払い待ち
+      - `AUTHORIZED`: 仮売上
+      - `AWAITING_PAYMENT_APPROVAL`: 売上確定処理待ち
+      - `CAPTURED`: 売上確定
+      - `AWAITING_CANCEL_APPROVAL`: キャンセル・金額変更待ち
+      - `CANCELED`: キャンセル
+      - `FAILED`: 決済失敗
+    : |-
+      支付状态。
+      获取指定状态的支付信息。用逗号分隔可指定多个（OR 检索）。
+
+      - `UNPROCESSED`：未处理
+      - `AWAITING_CUSTOMER_PAYMENT`：等待购买者支付
+      - `AUTHORIZED`：预授权
+      - `AWAITING_PAYMENT_APPROVAL`：等待确认销售额处理
+      - `CAPTURED`：销售额已确认
+      - `AWAITING_CANCEL_APPROVAL`：等待取消或变更金额
+      - `CANCELED`：已取消
+      - `FAILED`：支付失败
+    ? |-
+      サブスクリプションID\
+      サブスクリプションIDを指定して、指定したサブスクリプションによって作成された決済情報を取得します。
+    : |-
+      订阅 ID。
+      指定订阅 ID，获取由该订阅创建的支付信息。
+    ? |-
+      決済ステータス（Amazon Pay）
+
+      - `UNPROCESSED`: 未処理<br /><span class="smallText">請求はまだ実行されていません。</span>
+      - `AWAITING_CUSTOMER_PAYMENT`: 購入者の支払い待ち<br /><span class="smallText">購入者によるAmazon Pay上での支払いの承認を待っている状態。</span>
+      - `AUTHORIZED`: 仮売上<br /><span class="smallText">仮売上としてAmazon Pay上での与信の確保が完了しており、売上確定により請求を完了できます。</span>
+      - `AWAITING_PAYMENT_APPROVAL`: 売上確定処理待ち<br /><span class="smallText">Amazon Pay側で売上確定の処理が行われている状態。処理が完了すると`CAPTURED`へ遷移します。反映までに時間がかかる場合があります。</span>
+      - `CAPTURED`: 売上確定<br /><span class="smallText">請求が完了し、売上が確定しています。</span>
+      - `AWAITING_CANCEL_APPROVAL`: キャンセル・金額変更待ち<br /><span class="smallText">Amazon Pay側でキャンセル・返金の処理が行われている状態。処理が完了すると`CANCELED`（金額変更の場合は`CAPTURED`）へ遷移します。反映までに時間がかかる場合があります。</span>
+      - `CANCELED`: キャンセル<br /><span class="smallText">この決済はキャンセル（売上確定後の場合は返金）されました。</span>
+      - `FAILED`: 決済失敗<br /><span class="smallText">何らかの理由によりオーソリまたは売上確定に失敗しました。</span>
+    : |-
+      支付状态（Amazon Pay）。
+
+      - `UNPROCESSED`：未处理<br /><span class="smallText">尚未执行收款。</span>
+      - `AWAITING_CUSTOMER_PAYMENT`：等待购买者支付<br /><span class="smallText">正在等待购买者在 Amazon Pay 上批准付款。</span>
+      - `AUTHORIZED`：预授权<br /><span class="smallText">已在 Amazon Pay 上完成预授权额度占用，可通过确认销售额完成收款。</span>
+      - `AWAITING_PAYMENT_APPROVAL`：等待确认销售额处理<br /><span class="smallText">Amazon Pay 侧正在处理确认销售额。处理完成后变为 `CAPTURED`，反映可能需要一定时间。</span>
+      - `CAPTURED`：销售额已确认<br /><span class="smallText">收款已完成，销售额已经确认。</span>
+      - `AWAITING_CANCEL_APPROVAL`：等待取消或变更金额<br /><span class="smallText">Amazon Pay 侧正在处理取消或退款。处理完成后变为 `CANCELED`（变更金额时为 `CAPTURED`），反映可能需要一定时间。</span>
+      - `CANCELED`：已取消<br /><span class="smallText">本次支付已取消（确认销售额后则为已退款）。</span>
+      - `FAILED`：支付失败<br /><span class="smallText">因某种原因，授权或确认销售额失败。</span>
+    ? |-
+      購入者へのお問い合わせ先情報\
+      一括決済ファイルで明細に指定した値です。指定しなかった明細は `null` になります。\
+      <span class="smallText">※ 最大240文字。</span>
+    : |-
+      面向购买者的联系方式信息。
+      批量支付文件中为该明细指定的值；未指定的明细为 `null`。
+      <span class="smallText">最多 240 个字符。</span>
+    ? |-
+      決済手段ID\
+      この決済で使用する決済手段のIDです。取込ファイルで指定しなかった場合は、顧客のデフォルトの決済手段が使用されます。
+    : |-
+      支付方式 ID。
+      本次支付使用的支付方式 ID。导入文件中未指定时，使用客户的默认支付方式。
+    ? |-
+      決済手段（Amazon Pay）のステータス
+
+      - `INACTIVATED`: 有効化前<br /><span class="smallText">決済手段を登録した直後の状態です。まだこの決済手段は決済に使用できません。`redirect_url`へ購入者をリダイレクトしてください。</span>
+      - `AWAITING_CUSTOMER_ACTION`: 顧客のアクション待ち<br /><span class="smallText">購入者が`redirect_url`にアクセスし、Amazon Pay上で利用承諾の操作をしている状態です。まだこの決済手段は決済に使用できません。</span>
+      - `ACTIVATED`: 有効化済み<br /><span class="smallText">利用承諾が完了し、この決済手段は決済に使用できます。</span>
+      - `FAILED`: 失敗<br /><span class="smallText">利用承諾に失敗したか、購入者が利用承諾を中止しました。この決済手段は決済に使用できません。</span>
+      - `SUSPENDED`: 停止中<br /><span class="smallText">何らかの理由により請求できない状態です。購入者がAmazon Pay側で対応を行う必要があります。</span>
+      - `REVOKED`: 期限切れ<br /><span class="smallText">Amazon Pay側で利用承諾が終了している状態です。この決済手段は決済に使用できません。</span>
+    : |-
+      支付方式（Amazon Pay）的状态。
+
+      - `INACTIVATED`：启用前<br /><span class="smallText">刚登记支付方式后的状态，此时该支付方式还不能用于支付。请将购买者重定向至 `redirect_url`。</span>
+      - `AWAITING_CUSTOMER_ACTION`：等待客户操作<br /><span class="smallText">购买者已访问 `redirect_url`，正在 Amazon Pay 上进行使用授权操作，此时该支付方式还不能用于支付。</span>
+      - `ACTIVATED`：已启用<br /><span class="smallText">使用授权已完成，该支付方式可以用于支付。</span>
+      - `FAILED`：失败<br /><span class="smallText">使用授权失败，或购买者中止了使用授权。该支付方式不能用于支付。</span>
+      - `SUSPENDED`：已暂停<br /><span class="smallText">因某种原因无法扣款，需要购买者在 Amazon Pay 侧处理。</span>
+      - `REVOKED`：已到期<br /><span class="smallText">Amazon Pay 侧的使用授权已终止，该支付方式不能用于支付。</span>
+    ? |-
+      この決済URL上でAmazon Payによる決済を行った際、仮売上にするか即座に売上確定するか指定します。\
+      指定しなかった場合は`AUTH`が設定されます。
+
+      - `AUTH`：仮売上にする
+      - `CAPTURE`：即時売上
+    : |-
+      指定在此支付链接上使用 Amazon Pay 支付时，是进行预授权还是立即确认销售额。
+      未指定时设为 `AUTH`。
+
+      - `AUTH`：进行预授权
+      - `CAPTURE`：即时确认销售额
+    ? |-
+      Amazon Payパラメータ\
+      `pay_type`に`Amazonpay`を含めた場合に用いられる、Amazon Payによる決済に関するパラメータです。
+    : |-
+      Amazon Pay 参数。
+      `pay_type` 中包含 `Amazonpay` 时使用的 Amazon Pay 支付相关参数。
+    ? |-
+      配送先情報\
+      Amazon Payに引き渡す配送先住所を指定します。\
+      <span class="smallText">※ `product_type`が`pay_and_ship`の場合は`country_code`が必須です。<br />※ `country_code`以外の項目を1つでも指定した場合は、各項目の「必須」の条件が適用されます。</span>\
+      <span class="smallText">※ この項目で指定した住所への配送が、Amazon Payの保証ポリシーの対象となります。詳しくは[制限事項](https://docs.fincode.jp/payment/amazonpay/restriction)を参照してください。</span>
+    : |-
+      收货地址信息。
+      指定传给 Amazon Pay 的收货地址。
+      <span class="smallText">当 `product_type` 为 `pay_and_ship` 时，`country_code` 必填。<br />只要指定了 `country_code` 以外的任意一个项目，就适用各项目的“必填”条件。</span>
+      <span class="smallText">配送到本字段所指定地址的订单属于 Amazon Pay 保障政策的适用范围。详情请参阅[限制事项](https://docs.fincode.jp/payment/amazonpay/restriction)。</span>
+    ? |-
+      Amazon Payに関する情報
+    : Amazon Pay 相关信息。
+    ? |-
+      Amazon Pay情報
+    : Amazon Pay 信息。
+    ? |-
+      決済手段の種別
+
+      - `Amazonpay`: この決済手段はAmazon Payの利用承諾（チャージパーミッション）です。
+    : |-
+      支付方式类型。
+
+      - `Amazonpay`：该支付方式为 Amazon Pay 使用授权（扣款许可，Charge Permission）。
+    ? |-
+      決済種別
+
+      - `Amazonpay`: Amazon Pay
+    : |-
+      支付类型。
+
+      - `Amazonpay`：Amazon Pay
+    ? |-
+      この一括決済において発生したエラーのうち、一番最新のエラーのエラーコードです。\
+      [各エラーコードの定義はこちらを参照](https://docs.fincode.jp/develop_support/error)して確認できます。
+    : |-
+      本次批量支付中发生的错误里，最新一条错误的错误码。
+      可[参阅各错误码的定义](https://docs.fincode.jp/develop_support/error)进行确认。
+    ? |-
+      <span class="smallText">この決済手段がAmazon Payの利用承諾を表す（`pay_type = Amazonpay`）とき、Amazon Payの情報の詳細がこの`amazonpay`オブジェクトに格納されます。</span>
+    : <span class="smallText">当该支付方式表示 Amazon Pay 使用授权（`pay_type = Amazonpay`）时，Amazon Pay 的详细信息保存在此 `amazonpay` 对象中。</span>
+    ? |-
+      請求先情報\
+      購入者のAmazon Payアカウントに登録されている請求先住所です。\
+      <span class="smallText">※ 決済手段 取得のレスポンスでのみ返却されます。</span>
+    : |-
+      账单地址信息。
+      购买者 Amazon Pay 账户中登记的账单地址。
+      <span class="smallText">仅在获取支付方式的响应中返回。</span>
+    ? |-
+      Amazon Pay チャージパーミッション有効期限\
+      Amazon Pay側で管理されているチャージパーミッションの有効期限です。\
+      形式：`yyyy/MM/dd HH:mm:ss.SSS`
+    : |-
+      Amazon Pay Charge Permission 有效期限。
+      Amazon Pay 侧管理的扣款许可（Charge Permission）的有效期限。
+      格式：`yyyy/MM/dd HH:mm:ss.SSS`
+    ? |-
+      配送先情報\
+      購入者がAmazon Pay上で選択した配送先住所です。\
+      <span class="smallText">※ 決済手段 取得のレスポンスでのみ返却されます。</span>
+    : |-
+      收货地址信息。
+      购买者在 Amazon Pay 上选择的收货地址。
+      <span class="smallText">仅在获取支付方式的响应中返回。</span>
+    ? |-
+      エラーコード \
+      （`pay_type = Amazonpay`の場合のみ利用可能）\
+      この決済手段の登録・更新において発生したエラーのうち、一番最新のエラーのエラーコードです。\
+      [各エラーコードの定義はこちらを参照](https://docs.fincode.jp/develop_support/error)して確認できます。
+    : |-
+      错误码。
+      （仅适用于 `pay_type = Amazonpay`）
+      登记或更新该支付方式时发生的错误里，最新一条错误的错误码。
+      可[参阅各错误码的定义](https://docs.fincode.jp/develop_support/error)进行确认。
+    ? |-
+      リダイレクト期限\
+      （`pay_type = Amazonpay`の場合のみ利用可能）\
+      `redirect_url`へアクセスできる期限です。\
+      形式：`yyyy/MM/dd HH:mm:ss.SSS`
+    : |-
+      重定向期限。
+      （仅适用于 `pay_type = Amazonpay`）
+      可访问 `redirect_url` 的期限。
+      格式：`yyyy/MM/dd HH:mm:ss.SSS`
+    ? |-
+      配送先住所1\
+      `country_code`が`JP`の場合は市区町村と番地を指定します。\
+      <span class="smallText">※ 最大60バイト（UTF-8）。超えた場合はエラーになります。</span>\
+      <span class="smallText">※ `product_type`が`pay_and_ship`の場合は必須</span>
+    : |-
+      收货地址 1。
+      `country_code` 为 `JP` 时，指定市区町村和门牌号。
+      <span class="smallText">最多 60 字节（UTF-8），超过会报错。</span>
+      <span class="smallText">`product_type` 为 `pay_and_ship` 时必填。</span>
+    ? |-
+      配送先住所2\
+      <span class="smallText">※ 最大60バイト（UTF-8）。超えた場合はエラーになります。</span>
+    : |-
+      收货地址 2。
+      <span class="smallText">最多 60 字节（UTF-8），超过会报错。</span>
+    ? |-
+      配送先住所3\
+      <span class="smallText">※ 最大60バイト（UTF-8）。超えた場合はエラーになります。</span>
+    : |-
+      收货地址 3。
+      <span class="smallText">最多 60 字节（UTF-8），超过会报错。</span>
+    ? |-
+      配送先都市\
+      <span class="smallText">※ 最大50バイト（UTF-8）。超えた場合はエラーになります。</span>\
+      <span class="smallText">※ `product_type`が`pay_and_ship`かつ`country_code`が`JP`以外の場合は必須</span>\
+      <span class="smallText">※ `country_code`が`JP`の場合は指定できません。市区町村は`addr_line_1`に含めてください。</span>
+    : |-
+      收货城市。
+      <span class="smallText">最多 50 字节（UTF-8），超过会报错。</span>
+      <span class="smallText">`product_type` 为 `pay_and_ship` 且 `country_code` 不是 `JP` 时必填。</span>
+      <span class="smallText">`country_code` 为 `JP` 时不能指定，请将市区町村包含在 `addr_line_1` 中。</span>
+    ? |-
+      配送先国コード\
+      ISO 3166-1 alpha-2 形式の2桁の国コードです。\
+      <span class="smallText">※ `product_type`が`pay_and_ship`の場合は必須</span>
+    : |-
+      收货国家/地区代码。
+      ISO 3166-1 alpha-2 格式的 2 位国家/地区代码。
+      <span class="smallText">`product_type` 为 `pay_and_ship` 时必填。</span>
+    ? |-
+      配送先氏名\
+      <span class="smallText">※ 最大50バイト（UTF-8）。超えた場合はエラーになります。</span>\
+      <span class="smallText">※ `product_type`が`pay_and_ship`の場合は必須</span>
+    : |-
+      收货人姓名。
+      <span class="smallText">最多 50 字节（UTF-8），超过会报错。</span>
+      <span class="smallText">`product_type` 为 `pay_and_ship` 时必填。</span>
+    ? |-
+      配送先電話番号\
+      <span class="smallText">※ `product_type`が`pay_and_ship`の場合は必須</span>
+    : |-
+      收货电话号码。
+      <span class="smallText">`product_type` 为 `pay_and_ship` 时必填。</span>
+    ? |-
+      配送先郵便番号\
+      <span class="smallText">※ `product_type`が`pay_and_ship`の場合は必須</span>
+    : |-
+      收货邮政编码。
+      <span class="smallText">`product_type` 为 `pay_and_ship` 时必填。</span>
+    ? |-
+      配送先都道府県\
+      <span class="smallText">※ 最大50バイト（UTF-8）。超えた場合はエラーになります。</span>\
+      <span class="smallText">※ `product_type`が`pay_and_ship`かつ`country_code`が`GB`／`SG`／`MX`／`AE`以外の場合は必須。`GB`／`SG`／`MX`／`AE`（Amazon Payの住所検証の対象外国）の場合は指定しないでください。</span>
+    : |-
+      收货都道府县（州、地区）。
+      <span class="smallText">最多 50 字节（UTF-8），超过会报错。</span>
+      <span class="smallText">`product_type` 为 `pay_and_ship` 且 `country_code` 不是 `GB`／`SG`／`MX`／`AE` 时必填。`GB`／`SG`／`MX`／`AE`（不在 Amazon Pay 地址验证范围内的国家）请不要指定。</span>
+    ? |-
+      Amazon Payによる決済に関するイベント（`payments.amazonpay.*`）で通知されるリクエストのボディの仕様です。
+    : Amazon Pay 支付相关事件（`payments.amazonpay.*`）所通知请求的请求体规范。
+  contract_20261218:
+    ? |-
+      プラットフォームの代表ショップか
+
+      - true: 代表ショップ
+      - false: 代表ショップではない
+    : |-
+      是否为平台的代表商户。
+
+      - true：代表商户
+      - false：非代表商户
+    ? |-
+      売上入金 可否ステータス 更新日
+
+      形式：`yyyy/MM/dd`
+    : |-
+      销售款入账可否状态的更新日期。
+
+      格式：`yyyy/MM/dd`
+    ? |-
+      顧客情報を共有するプラットフォームに所属しているか
+
+      - true: 顧客情報を共有する
+      - false: 顧客情報を共有しない
+    : |-
+      是否属于共享客户信息的平台。
+
+      - true：共享客户信息
+      - false：不共享客户信息
+    ? |-
+      即時利用停止フラグ
+    : 即时使用停止标志。
+  paypay_20261218:
+    ? |-
+      決済手段（PayPay 継続課金）登録状況
+
+      - `0`: 未登録
+      - `1`: 1件以上の継続課金用のPayPayアカウントが登録済み
+    : |-
+      支付方式（PayPay 持续收费）的登记状态。
+
+      - `0`：未登记
+      - `1`：已登记 1 个及以上用于持续收费的 PayPay 账户
+    ? |-
+      取引種別
+
+      - `AUTH`：仮売上
+      - `CAPTURE`：即時売上
+      - `CHANGE`：仮売上の金額変更
+      - `CANCEL`：キャンセル
+    : |-
+      交易类型。
+
+      - `AUTH`：预授权
+      - `CAPTURE`：即时确认销售额
+      - `CHANGE`：变更预授权金额
+      - `CANCEL`：取消
+    ? |-
+      決済手段ID\
+      継続課金の決済に使用したPayPayアカウント（決済手段）のID。それ以外の決済では `null` が設定されます。
+    : |-
+      支付方式 ID。
+      持续收费支付所使用的 PayPay 账户（支付方式）的 ID；其他支付时设为 `null`。
+    ? |-
+      決済方式\
+      PayPayの決済方式。ウェブペイメントによる決済の場合は `null` が設定されます。
+
+      - `CONTINUOUS`：継続課金
+    : |-
+      支付模式。
+      PayPay 的支付模式。通过网页支付（Web Payment）进行的支付设为 `null`。
+
+      - `CONTINUOUS`：持续收费
+    ? |-
+      取引種別
+
+      - `CAPTURE`：即時売上
+    : |-
+      交易类型。
+
+      - `CAPTURE`：即时确认销售额
+    ? |-
+      決済手段（PayPay）のステータス
+
+      - `AWAITING_CUSTOMER_ACTION`: 顧客のアクション待ち<br /><span class="smallText">認可URL（`redirect_url`）を発行済みで、購入者によるPayPayアカウントの連携が完了していない状態です。まだこの決済手段は決済に使用できません。</span>
+      - `ACTIVATED`: 有効化済み<br /><span class="smallText">PayPayアカウントの連携が完了しています。この決済手段は決済に使用できます。</span>
+      - `FAILED`: 失敗<br /><span class="smallText">購入者が認可を拒否した、または認可画面の有効期限が切れたため連携が成立しませんでした。この決済手段は決済に使用できません。</span>
+      - `EXPIRED`: 失効<br /><span class="smallText">連携が有効期限切れとなりました。この決済手段は決済に使用できません。</span>
+      - `REVOKED`: 認可取消<br /><span class="smallText">購入者がPayPayアプリから連携（認可）を取り消しました。この決済手段は決済に使用できません。</span>
+      - `CANCELED`: 退会<br /><span class="smallText">購入者がPayPayを退会しました。この決済手段は決済に使用できません。</span>
+    : |-
+      支付方式（PayPay）的状态。
+
+      - `AWAITING_CUSTOMER_ACTION`：等待客户操作<br /><span class="smallText">已发放授权 URL（`redirect_url`），但购买者尚未完成 PayPay 账户关联，此时该支付方式还不能用于支付。</span>
+      - `ACTIVATED`：已启用<br /><span class="smallText">PayPay 账户关联已完成，该支付方式可以用于支付。</span>
+      - `FAILED`：失败<br /><span class="smallText">购买者拒绝授权，或授权页面已过期，关联未能建立。该支付方式不能用于支付。</span>
+      - `EXPIRED`：已失效<br /><span class="smallText">关联已过期，该支付方式不能用于支付。</span>
+      - `REVOKED`：授权已撤销<br /><span class="smallText">购买者已在 PayPay 应用中撤销关联（授权），该支付方式不能用于支付。</span>
+      - `CANCELED`：已注销<br /><span class="smallText">购买者已注销 PayPay，该支付方式不能用于支付。</span>
+    ? |-
+      決済方式\
+      <span class="smallText">（`pay_type = Paypay`の場合のみ利用可能）</span>\
+      このPayPayアカウントをどの決済方式で利用するかを示します。
+
+      - `CONTINUOUS`：継続課金
+    : |-
+      支付模式。
+      <span class="smallText">（仅适用于 `pay_type = Paypay`）</span>
+      表示该 PayPay 账户以哪种支付模式使用。
+
+      - `CONTINUOUS`：持续收费
+    ? |-
+      リダイレクトタイプ\
+      <span class="smallText">（`pay_type = Paypay`の場合のみ利用可能）</span>\
+      `redirect_url`へ購入者を誘導する方法です。
+    : |-
+      重定向类型。
+      <span class="smallText">（仅适用于 `pay_type = Paypay`）</span>
+      将购买者引导至 `redirect_url` 的方式。
+  examination_20261218:
+    ? |-
+      銀行口座情報\
+      \
+      fincode上での売上入金を受け取るための銀行口座情報\
+      銀行口座情報が未登録の場合は、空のオブジェクトになります。
+    : |-
+      银行账户信息。
+
+      用于接收 fincode 销售款入账的银行账户信息。
+      尚未登记银行账户信息时为空对象。
+  directdebit_20261218:
+    ? |-
+      決済種別\
+      この決済で利用する決済手段です。
+
+      - `Directdebit`: 口座振替
+    : |-
+      支付类型。
+      当前支付使用的支付方式。
+
+      - `Directdebit`：银行账户自动扣款
+  job_code_20261218:
+    ? |-
+      取引種別
+
+      - `AUTH`：仮売上
+      - `CAPTURE`：即時売上
+      - `SALES`：仮売上からの売上確定
+      - `CANCEL`：キャンセル
+    : |-
+      交易类型。
+
+      - `AUTH`：预授权
+      - `CAPTURE`：即时确认销售额
+      - `SALES`：对预授权确认销售额
+      - `CANCEL`：取消
+  payment_status_20261218:
+    ? |-
+      決済ステータス
+
+      - `UNPROCESSED`: 未処理<br /><span class="smallText">請求はまだ実行されていません。</span>
+      - `AUTHORIZED`: 仮売上<br /><span class="smallText">仮売上として与信枠の確保が完了しており、売上確定により請求を完了できます。</span>
+      - `CAPTURED`: 売上確定<br /><span class="smallText">請求が完了し、売上が確定しています。</span>
+      - `CANCELED`: キャンセル<br /><span class="smallText">この決済はキャンセルされました。</span>
+    : |-
+      支付状态。
+
+      - `UNPROCESSED`：未处理<br /><span class="smallText">尚未执行收款。</span>
+      - `AUTHORIZED`：预授权<br /><span class="smallText">已占用信用额度，可通过确认销售额完成收款。</span>
+      - `CAPTURED`：销售额已确认<br /><span class="smallText">收款已完成，销售额已经确认。</span>
+      - `CANCELED`：已取消<br /><span class="smallText">本次支付已取消。</span>
+    ? |-
+      決済ステータス
+
+      - `UNPROCESSED`: 未処理<br /><span class="smallText">振替はまだ実行されていません。</span>
+      - `AWAITING_PAYMENT_APPROVAL`: 決済処理待ち<br /><span class="smallText">fincodeおよび金融機関による振替処理を待っています。</span>
+      - `CAPTURED`: 売上確定<br /><span class="smallText">振替が完了し、売上が確定しています。</span>
+      - `CANCELED`: キャンセル<br /><span class="smallText">この振替はキャンセルされました。</span>
+      - `FAILED`: 請求失敗<br /><span class="smallText">何らかの理由により振替に失敗しました。</span>
+    : |-
+      支付状态。
+
+      - `UNPROCESSED`：未处理<br /><span class="smallText">尚未执行扣款。</span>
+      - `AWAITING_PAYMENT_APPROVAL`：等待支付处理<br /><span class="smallText">正在等待 fincode 及金融机构执行扣款处理。</span>
+      - `CAPTURED`：销售额已确认<br /><span class="smallText">扣款已完成，销售额已经确认。</span>
+      - `CANCELED`：已取消<br /><span class="smallText">本次扣款已取消。</span>
+      - `FAILED`：收款失败<br /><span class="smallText">因某种原因，扣款失败。</span>
+    ? |-
+      決済ステータス
+
+      - `UNPROCESSED`: 未処理<br /><span class="smallText">請求はまだ実行されていません。</span>
+      - `AUTHORIZED`: 仮売上<br /><span class="smallText">仮売上として与信枠の確保が完了しており、売上確定により請求を完了できます。</span>
+      - `CAPTURED`: 売上確定<br /><span class="smallText">請求が完了し、売上が確定しています。</span>
+      - `CANCELED`: キャンセル<br /><span class="smallText">この決済はキャンセルされました。</span>
+      - `AUTHENTICATED`: 未処理（3Dセキュア認証待ち）<br /><span class="smallText">3Dセキュア認証を使用する決済を実行した直後の状態です。認証後決済実行を行うまで請求や仮売上はされません。</span>
+    : |-
+      支付状态。
+
+      - `UNPROCESSED`：未处理<br /><span class="smallText">尚未执行收款。</span>
+      - `AUTHORIZED`：预授权<br /><span class="smallText">已占用信用额度，可通过确认销售额完成收款。</span>
+      - `CAPTURED`：销售额已确认<br /><span class="smallText">收款已完成，销售额已经确认。</span>
+      - `CANCELED`：已取消<br /><span class="smallText">本次支付已取消。</span>
+      - `AUTHENTICATED`：未处理（等待 3D Secure 认证）<br /><span class="smallText">刚执行需要 3D Secure 认证的支付时处于此状态。在执行认证后支付前不会收款或进行预授权。</span>
+    ? |-
+      決済ステータス
+
+      - `UNPROCESSED`: 未処理<br /><span class="smallText">請求はまだ実行されていません。</span>
+      - `AWAITING_CUSTOMER_PAYMENT`: 購入者の支払い待ち<br /><span class="smallText">購入者によるコンビニ店頭レジでの払い込みを待っている状態。</span>
+      - `CAPTURED`: 売上確定<br /><span class="smallText">請求が完了し、売上が確定しています。</span>
+      - `CANCELED`: キャンセル<br /><span class="smallText">この決済はキャンセルされました。</span>
+      - `EXPIRED`: 決済の期限切れ<br /><span class="smallText">この決済は期限が切れています。</span>
+    : |-
+      支付状态。
+
+      - `UNPROCESSED`：未处理<br /><span class="smallText">尚未执行收款。</span>
+      - `AWAITING_CUSTOMER_PAYMENT`：等待购买者支付<br /><span class="smallText">正在等待购买者在便利店柜台付款。</span>
+      - `CAPTURED`：销售额已确认<br /><span class="smallText">收款已完成，销售额已经确认。</span>
+      - `CANCELED`：已取消<br /><span class="smallText">本次支付已取消。</span>
+      - `EXPIRED`：支付已过期<br /><span class="smallText">本次支付已过期。</span>
+    ? |-
+      決済ステータス
+
+      - `UNPROCESSED`: 未処理<br /><span class="smallText">請求はまだ実行されていません。</span>
+      - `AWAITING_CUSTOMER_PAYMENT`: 購入者の支払い待ち<br /><span class="smallText">購入者によるPayPay上での取引承認を待っている状態。</span>
+      - `AUTHORIZED`: 仮売上<br /><span class="smallText">仮売上としてPayPay残高の確保が完了しており、売上確定により請求を完了できます。</span>
+      - `CAPTURED`: 売上確定<br /><span class="smallText">請求が完了し、売上が確定しています。</span>
+      - `CANCELED`: キャンセル<br /><span class="smallText">この決済はキャンセルされました。</span>
+      - `EXPIRED`: 決済の期限切れ<br /><span class="smallText">この決済は期限が切れています。</span>
+    : |-
+      支付状态。
+
+      - `UNPROCESSED`：未处理<br /><span class="smallText">尚未执行收款。</span>
+      - `AWAITING_CUSTOMER_PAYMENT`：等待购买者支付<br /><span class="smallText">正在等待购买者在 PayPay 上批准交易。</span>
+      - `AUTHORIZED`：预授权<br /><span class="smallText">已占用 PayPay 余额，可通过确认销售额完成收款。</span>
+      - `CAPTURED`：销售额已确认<br /><span class="smallText">收款已完成，销售额已经确认。</span>
+      - `CANCELED`：已取消<br /><span class="smallText">本次支付已取消。</span>
+      - `EXPIRED`：支付已过期<br /><span class="smallText">本次支付已过期。</span>
+    ? |-
+      決済ステータス
+
+      - `UNPROCESSED`: 未処理<br /><span class="smallText">請求はまだ実行されていません。</span>
+      - `AWAITING_CUSTOMER_PAYMENT`: 購入者の支払い待ち<br /><span class="smallText">購入者によるバーチャル口座への振込を待っている状態。</span>
+      - `CAPTURED`: 売上確定<br /><span class="smallText">振込が完了し、売上が確定しています。</span>
+      - `CANCELED`: キャンセル<br /><span class="smallText">この決済はキャンセルされました。</span>
+      - `EXPIRED`: 決済の期限切れ<br /><span class="smallText">この決済は期限が切れています。</span>
+    : |-
+      支付状态。
+
+      - `UNPROCESSED`：未处理<br /><span class="smallText">尚未执行收款。</span>
+      - `AWAITING_CUSTOMER_PAYMENT`：等待购买者支付<br /><span class="smallText">正在等待购买者向虚拟账户转账。</span>
+      - `CAPTURED`：销售额已确认<br /><span class="smallText">转账已完成，销售额已经确认。</span>
+      - `CANCELED`：已取消<br /><span class="smallText">本次支付已取消。</span>
+      - `EXPIRED`：支付已过期<br /><span class="smallText">本次支付已过期。</span>
+  platform_fee_deduction:
+    ? |-
+      標準プラットフォーム利用料（入金）（税抜・円）。\
+      新たに作成されるテナントショップの個別プラットフォーム利用料（入金）の初期値として設定されます。\
+      `0`または`null`の場合は徴収しません。
+    : |-
+      标准平台使用费（入账）（不含税，单位：日元）。
+      作为新建租户商户的单独平台使用费（入账）初始值。
+      为 `0` 或 `null` 时不收取。
+    ? |-
+      標準プラットフォーム利用料（月末）（税抜・円）。\
+      新たに作成されるテナントショップの個別プラットフォーム利用料（月末）の初期値として設定されます。\
+      `0`または`null`の場合は徴収しません。
+    : |-
+      标准平台使用费（月末）（不含税，单位：日元）。
+      作为新建租户商户的单独平台使用费（月末）初始值。
+      为 `0` 或 `null` 时不收取。
+    ? |-
+      次回以降の集計期間に適用される個別プラットフォーム利用料（入金）（税抜・円）。\
+      テナントショップ 更新APIで設定した値です。`0`または`null`の場合は徴収しません。
+    : |-
+      下一个及之后的统计期间适用的单独平台使用费（入账）（不含税，单位：日元）。
+      即通过租户商户更新 API 设置的值。为 `0` 或 `null` 时不收取。
+    ? |-
+      次回以降の集計期間に適用される個別プラットフォーム利用料（月末）（税抜・円）。\
+      テナントショップ 更新APIで設定した値です。`0`または`null`の場合は徴収しません。
+    : |-
+      下一个及之后的统计期间适用的单独平台使用费（月末）（不含税，单位：日元）。
+      即通过租户商户更新 API 设置的值。为 `0` 或 `null` 时不收取。
+    ? |-
+      現在の集計期間に適用される個別プラットフォーム利用料（入金）（税抜・円）。\
+      `0`または`null`の場合は徴収しません。
+    : |-
+      当前统计期间适用的单独平台使用费（入账）（不含税，单位：日元）。
+      为 `0` 或 `null` 时不收取。
+    ? |-
+      現在の集計期間に適用される個別プラットフォーム利用料（月末）（税抜・円）。\
+      `0`または`null`の場合は徴収しません。
+    : |-
+      当前统计期间适用的单独平台使用费（月末）（不含税，单位：日元）。
+      为 `0` 或 `null` 时不收取。
+    ? |-
+      更新後の個別プラットフォーム利用料（入金）（税抜・円）。\
+      `0`または`null`の場合は徴収しません。
+    : |-
+      更新后的单独平台使用费（入账）（不含税，单位：日元）。
+      为 `0` 或 `null` 时不收取。
+    ? |-
+      更新後の個別プラットフォーム利用料（月末）（税抜・円）。\
+      `0`または`null`の場合は徴収しません。
+    : |-
+      更新后的单独平台使用费（月末）（不含税，单位：日元）。
+      为 `0` 或 `null` 时不收取。
+    ? |-
+      控除の対象となる集計期間の範囲指定（開始日）を指定します。\
+      この日付以降に開始した集計期間の控除履歴を検索できます。\
+      形式： `yyyy/MM/dd`
+    : |-
+      指定扣除对象统计期间的范围（开始日期）。
+      可检索在该日期及之后开始的统计期间的扣除记录。
+      格式：`yyyy/MM/dd`
+    ? |-
+      控除の対象となる集計期間の範囲指定（終了日）を指定します。\
+      この日付以前に終了した集計期間の控除履歴を検索できます。\
+      形式： `yyyy/MM/dd`
+    : |-
+      指定扣除对象统计期间的范围（结束日期）。
+      可检索在该日期及之前结束的统计期间的扣除记录。
+      格式：`yyyy/MM/dd`
+    ? |-
+      控除元となった売上入金の入金サイクルで絞り込みます。\
+      Webhook`platform_fee.deduction.batch`の`deposit_cycle_master_id`と同じ値を指定できます。
+    : |-
+      按作为扣除来源的销售款入账的入账周期筛选。
+      可指定与 Webhook `platform_fee.deduction.batch` 中 `deposit_cycle_master_id` 相同的值。
+    ? |-
+      控除元となったテナントショップの売上入金IDで絞り込みます。
+    : 按作为扣除来源的租户商户销售款入账 ID 筛选。
+    ? |-
+      費用種別で絞り込みます。複数指定する場合はカンマ区切りで指定してください。
+
+      - `monthly_fee`: プラットフォーム利用料（月末）
+      - `deposit_fee`: プラットフォーム利用料（入金）
+    : |-
+      按费用类型筛选。指定多个时请用逗号分隔。
+
+      - `monthly_fee`：平台使用费（月末）
+      - `deposit_fee`：平台使用费（入账）
+    ? |-
+      1回で取得するデータの最大件数。\
+      指定しない場合は`20`件です。
+    : |-
+      单次获取的最大数据条数。
+      未指定时为 `20` 条。
+    ? |-
+      計上先となったプラットフォーム利用料収入IDで絞り込みます。
+    : 按计入的平台使用费收入 ID 筛选。
+    ? |-
+      ソート順を指定します。\
+      指定できる項目は`created`、`updated`、`status`です。\
+      指定しない場合は`created desc`です。
+    : |-
+      指定排序顺序。
+      可指定的项目为 `created`、`updated`、`status`。
+      未指定时为 `created desc`。
+    ? |-
+      控除のステータスで絞り込みます。複数指定する場合はカンマ区切りで指定してください。
+
+      - `PROCESSING`: 処理中
+      - `SUCCEEDED`: 成功
+      - `FAILED`: 失敗
+    : |-
+      按扣除状态筛选。指定多个时请用逗号分隔。
+
+      - `PROCESSING`：处理中
+      - `SUCCEEDED`：成功
+      - `FAILED`：失败
+    ? |-
+      控除の対象となったテナントショップのショップIDで絞り込みます。
+    : 按扣除对象租户商户的商户 ID 筛选。
+    ? |-
+      控除履歴のリスト
+    : 扣除记录列表。
+    ? |-
+      控除の対象となる集計期間の終了日\
+      \
+      形式：`yyyy/MM/dd`
+    : |-
+      扣除对象统计期间的结束日期。
+
+      格式：`yyyy/MM/dd`
+    ? |-
+      控除の対象となる集計期間の開始日\
+      \
+      形式：`yyyy/MM/dd`
+    : |-
+      扣除对象统计期间的开始日期。
+
+      格式：`yyyy/MM/dd`
+    ? |-
+      控除金額（税抜）
+    : 扣除金额（不含税）。
+    ? |-
+      控除元となった売上入金の入金サイクルのID。\
+      対応する売上入金がない場合は`null`です。
+    : |-
+      作为扣除来源的销售款入账的入账周期 ID。
+      没有对应的销售款入账时为 `null`。
+    ? |-
+      控除元となったテナントショップの売上入金ID。\
+      `status`が`FAILED`の場合は、控除を試みた売上入金のIDです。\
+      対応する売上入金がない場合は`null`です。
+    : |-
+      作为扣除来源的租户商户销售款入账 ID。
+      `status` 为 `FAILED` 时，为尝试扣除的销售款入账 ID。
+      没有对应的销售款入账时为 `null`。
+    ? |-
+      控除履歴ID
+    : 扣除记录 ID。
+    ? |-
+      計上先となったプラットフォーム利用料収入ID。\
+      `status`が`FAILED`の場合は`null`です。
+    : |-
+      计入的平台使用费收入 ID。
+      `status` 为 `FAILED` 时为 `null`。
+    ? |-
+      プラットフォーム（メインショップ）のショップID
+    : 平台（主商户）的商户 ID。
+    ? |-
+      控除の対象となったテナントショップのショップID
+    : 扣除对象租户商户的商户 ID。
+    ? |-
+      控除の対象となったテナントショップのショップ名
+    : 扣除对象租户商户的商户名称。
+    ? |-
+      控除金額の合計（`amount` + `tax`）
+    : 扣除金额合计（`amount` + `tax`）。
+    ? |-
+      費用種別
+
+      - `monthly_fee`: プラットフォーム利用料（月末）
+      - `deposit_fee`: プラットフォーム利用料（入金）
+    : |-
+      费用类型。
+
+      - `monthly_fee`：平台使用费（月末）
+      - `deposit_fee`：平台使用费（入账）
+    ? |-
+      控除のステータス
+
+      - `PROCESSING`: 処理中<br /><span class="smallText">テナントの売上入金の金額が確定する前の状態です。売上入金の金額が確定すると`SUCCEEDED`または`FAILED`になります。</span>
+      - `SUCCEEDED`: 成功<br /><span class="smallText">テナントの売上入金から控除できました。</span>
+      - `FAILED`: 失敗<br /><span class="smallText">控除対象額がテナントの売上入金の残額を上回ったため、控除を行いませんでした。対応する売上入金がない集計期間のプラットフォーム利用料（月末）も`FAILED`になります。</span>
+    : |-
+      扣除状态。
+
+      - `PROCESSING`：处理中<br /><span class="smallText">租户销售款入账金额确定前的状态。销售款入账金额确定后变为 `SUCCEEDED` 或 `FAILED`。</span>
+      - `SUCCEEDED`：成功<br /><span class="smallText">已从租户的销售款入账中扣除。</span>
+      - `FAILED`：失败<br /><span class="smallText">扣除对象金额超过租户销售款入账的余额，因此未执行扣除。没有对应销售款入账的统计期间的平台使用费（月末）也为 `FAILED`。</span>
+    ? |-
+      （標準）プラットフォーム利用料（入金）（税抜・円）。0以上の整数を文字列で指定します。\
+      テナントショップの作成時に、この値が個別プラットフォーム利用料（入金）の初期値として設定されます。既存のテナントショップの値は更新されません。\
+      徴収しない場合は`0`を指定してください。指定しない場合や`null`を指定した場合は更新されません。\
+      数値型（例：`50000`）で指定した場合も更新されません。必ず文字列で指定してください。\
+      この項目を指定する場合は、`examination_master_id`に`platform_deduction`を指定してください。`platform_deduction`を指定する場合は、`platform_monthly_fee`と`platform_deposit_fee`の少なくとも一方を指定してください。指定できる上限が定められており、上限を超える値はエラーになります。
+    : |-
+      （标准）平台使用费（入账）（不含税，单位：日元）。以字符串指定 0 以上的整数。
+      创建租户商户时，此值会作为单独平台使用费（入账）的初始值；已有租户商户的值不会更新。
+      不收取时请指定 `0`。未指定或指定 `null` 时不更新。
+      以数值类型（例：`50000`）指定时也不会更新，请务必以字符串指定。
+      指定本字段时，请在 `examination_master_id` 中指定 `platform_deduction`。指定 `platform_deduction` 时，请至少指定 `platform_monthly_fee` 和 `platform_deposit_fee` 中的一个。可指定的值设有上限，超过上限会报错。
+    ? |-
+      （標準）プラットフォーム利用料（月末）（税抜・円）。0以上の整数を文字列で指定します。\
+      テナントショップの作成時に、この値が個別プラットフォーム利用料（月末）の初期値として設定されます。既存のテナントショップの値は更新されません。\
+      徴収しない場合は`0`を指定してください。指定しない場合や`null`を指定した場合は更新されません。\
+      数値型（例：`50000`）で指定した場合も更新されません。必ず文字列で指定してください。\
+      この項目を指定する場合は、`examination_master_id`に`platform_deduction`を指定してください。`platform_deduction`を指定する場合は、`platform_monthly_fee`と`platform_deposit_fee`の少なくとも一方を指定してください。指定できる上限が定められており、上限を超える値はエラーになります。
+    : |-
+      （标准）平台使用费（月末）（不含税，单位：日元）。以字符串指定 0 以上的整数。
+      创建租户商户时，此值会作为单独平台使用费（月末）的初始值；已有租户商户的值不会更新。
+      不收取时请指定 `0`。未指定或指定 `null` 时不更新。
+      以数值类型（例：`50000`）指定时也不会更新，请务必以字符串指定。
+      指定本字段时，请在 `examination_master_id` 中指定 `platform_deduction`。指定 `platform_deduction` 时，请至少指定 `platform_monthly_fee` 和 `platform_deposit_fee` 中的一个。可指定的值设有上限，超过上限会报错。
+    ? |-
+      一括適用の対象とするテナントショップの範囲。\
+      省略した場合は`0`として扱います。文字列で指定してください。
+
+      - `1`: 配下のすべてのテナントショップを標準プラットフォーム利用料で上書きします。`target_fee`、`new_fee`は指定できません。
+      - `0`: `target_fee`で指定した金額が設定されているテナントショップのみを、`new_fee`で指定した金額に変更します。`target_fee`、`new_fee`は必須です。
+    : |-
+      批量应用的租户商户范围。
+      省略时视为 `0`。请以字符串指定。
+
+      - `1`：用标准平台使用费覆盖旗下全部租户商户，不能指定 `target_fee`、`new_fee`。
+      - `0`：仅将已设置为 `target_fee` 所指定金额的租户商户变更为 `new_fee` 所指定的金额，`target_fee`、`new_fee` 必填。
+    ? |-
+      一括適用の対象とするプラットフォーム利用料の種別。\
+      文字列で指定してください。
+
+      - `platform_monthly_deduction`: プラットフォーム利用料（月末）
+      - `platform_deposit_deduction`: プラットフォーム利用料（入金）
+    : |-
+      批量应用的平台使用费类型。
+      请以字符串指定。
+
+      - `platform_monthly_deduction`：平台使用费（月末）
+      - `platform_deposit_deduction`：平台使用费（入账）
+    ? |-
+      変更後のプラットフォーム利用料の金額（税抜・円）。0以上の整数を文字列で指定します。\
+      `0`または`null`を指定した場合は徴収しません。`null`を指定すると、プラットフォーム利用料を`null`に変更します。\
+      数値型（例：`1000`）で指定した場合は、指定していないものとして扱います。\
+      `apply_all_flag`が`0`または省略の場合は必須です。`1`の場合は指定できません。
+    : |-
+      变更后的平台使用费金额（不含税，单位：日元）。以字符串指定 0 以上的整数。
+      指定 `0` 或 `null` 时不收取；指定 `null` 时，平台使用费变更为 `null`。
+      以数值类型（例：`1000`）指定时，视为未指定。
+      `apply_all_flag` 为 `0` 或省略时必填；为 `1` 时不能指定。
+    ? |-
+      変更の対象とするプラットフォーム利用料の金額（税抜・円）。この金額が設定されているテナントショップのみが対象です。\
+      0以上の整数を文字列で指定します。`null`を指定した場合は、プラットフォーム利用料が`null`（徴収しない）のテナントショップが対象です。\
+      数値型（例：`1500`）で指定した場合は、指定していないものとして扱います。\
+      `apply_all_flag`が`0`または省略の場合は必須です。`1`の場合は指定できません。
+    : |-
+      作为变更对象的平台使用费金额（不含税，单位：日元）。仅已设置该金额的租户商户属于对象。
+      以字符串指定 0 以上的整数。指定 `null` 时，以平台使用费为 `null`（不收取）的租户商户为对象。
+      以数值类型（例：`1500`）指定时，视为未指定。
+      `apply_all_flag` 为 `0` 或省略时必填；为 `1` 时不能指定。
+    ? |-
+      リクエストで指定した、一括適用の対象とするプラットフォーム利用料の種別
+    : 请求中指定的批量应用的平台使用费类型。
+    ? |-
+      リクエストで指定した`new_fee`の値。\
+      `apply_all_flag`が`0`または省略の場合のみ返却します。`1`の場合は返却しません。
+    : |-
+      请求中指定的 `new_fee` 的值。
+      仅当 `apply_all_flag` 为 `0` 或省略时返回；为 `1` 时不返回。
+    ? |-
+      リクエストで指定した`target_fee`の値。\
+      `apply_all_flag`が`0`または省略の場合のみ返却します。`1`の場合は返却しません。
+    : |-
+      请求中指定的 `target_fee` 的值。
+      仅当 `apply_all_flag` 为 `0` 或省略时返回；为 `1` 时不返回。
+    ? |-
+      値を更新したテナントショップの数。\
+      適用する値と同じ値のテナントショップは更新されません。更新対象がない場合は`0`です。
+    : |-
+      值已更新的租户商户数量。
+      与应用值相同的租户商户不会更新。没有更新对象时为 `0`。
+    ? |-
+      （個別）プラットフォーム利用料（入金）（税抜・円）。0以上の整数を文字列で指定します。\
+      このテナントショップの売上入金1件ごとに控除されます。\
+      徴収しない場合は`0`を指定してください。指定しない場合や`null`を指定した場合は更新されません。\
+      数値型（例：`50000`）で指定した場合も更新されません。必ず文字列で指定してください。\
+      変更後の値は次回以降の集計期間から適用されます。\
+      この項目を指定する場合は、`examination_master_id`に`platform_deduction`を指定してください。`platform_deduction`を指定する場合は、`platform_monthly_fee`と`platform_deposit_fee`の少なくとも一方を指定してください。指定できる上限が定められており、上限を超える値はエラーになります。
+    : |-
+      （单独）平台使用费（入账）（不含税，单位：日元）。以字符串指定 0 以上的整数。
+      按该租户商户的每 1 笔销售款入账扣除。
+      不收取时请指定 `0`。未指定或指定 `null` 时不更新。
+      以数值类型（例：`50000`）指定时也不会更新，请务必以字符串指定。
+      变更后的值从下一个统计期间起适用。
+      指定本字段时，请在 `examination_master_id` 中指定 `platform_deduction`。指定 `platform_deduction` 时，请至少指定 `platform_monthly_fee` 和 `platform_deposit_fee` 中的一个。可指定的值设有上限，超过上限会报错。
+    ? |-
+      （個別）プラットフォーム利用料（月末）（税抜・円）。0以上の整数を文字列で指定します。\
+      このテナントショップの月末日を含む集計期間の売上入金から、1か月に1回控除されます。\
+      徴収しない場合は`0`を指定してください。指定しない場合や`null`を指定した場合は更新されません。\
+      数値型（例：`50000`）で指定した場合も更新されません。必ず文字列で指定してください。\
+      変更後の値は次回以降の集計期間から適用されます。\
+      この項目を指定する場合は、`examination_master_id`に`platform_deduction`を指定してください。`platform_deduction`を指定する場合は、`platform_monthly_fee`と`platform_deposit_fee`の少なくとも一方を指定してください。指定できる上限が定められており、上限を超える値はエラーになります。
+    : |-
+      （单独）平台使用费（月末）（不含税，单位：日元）。以字符串指定 0 以上的整数。
+      每月 1 次，从该租户商户包含月末日的统计期间的销售款入账中扣除。
+      不收取时请指定 `0`。未指定或指定 `null` 时不更新。
+      以数值类型（例：`50000`）指定时也不会更新，请务必以字符串指定。
+      变更后的值从下一个统计期间起适用。
+      指定本字段时，请在 `examination_master_id` 中指定 `platform_deduction`。指定 `platform_deduction` 时，请至少指定 `platform_monthly_fee` 和 `platform_deposit_fee` 中的一个。可指定的值设有上限，超过上限会报错。
+    ? |-
+      今回の通知の対象となった売上入金の集計期間の終了日\
+      \
+      形式：`yyyy/MM/dd`
+    : |-
+      本次通知对象销售款入账的统计期间结束日期。
+
+      格式：`yyyy/MM/dd`
+    ? |-
+      今回の通知の対象となった売上入金の集計期間の開始日\
+      \
+      形式：`yyyy/MM/dd`
+    : |-
+      本次通知对象销售款入账的统计期间开始日期。
+
+      格式：`yyyy/MM/dd`
+    ? |-
+      今回の通知の対象となったテナントショップの入金サイクルのID。\
+      控除履歴 一覧取得APIの`deposit_cycle_master_id`に指定すると、対象の控除履歴を取得できます。
+    : |-
+      本次通知对象租户商户的入账周期 ID。
+      指定到扣除记录列表查询 API 的 `deposit_cycle_master_id`，即可获取对应的扣除记录。
+    ? |-
+      プラットフォーム利用料（入金）の控除に失敗した件数
+    : 平台使用费（入账）扣除失败的件数。
+    ? |-
+      プラットフォーム利用料（入金）の控除に成功した件数
+    : 平台使用费（入账）扣除成功的件数。
+    ? |-
+      控除に失敗した件数の合計
+    : 扣除失败的件数合计。
+    ? |-
+      プラットフォーム利用料（月末）の控除に失敗した件数
+    : 平台使用费（月末）扣除失败的件数。
+    ? |-
+      プラットフォーム利用料（月末）の控除に成功した件数
+    : 平台使用费（月末）扣除成功的件数。
+    ? |-
+      控除結果の処理日時\
+      \
+      形式：`yyyy/MM/dd HH:mm:ss.SSS`
+    : |-
+      扣除结果的处理时间。
+
+      格式：`yyyy/MM/dd HH:mm:ss.SSS`
+    ? |-
+      控除に成功した件数の合計
+    : 扣除成功的件数合计。
+    ? |-
+      控除の件数の合計
+    : 扣除件数合计。
+    ? |-
+      プラットフォーム利用料（月末）・プラットフォーム利用料（入金）の控除履歴を一覧で取得します。クエリパラメータを指定して取得する条件を絞り込めます。\
+      \
+      プラットフォーム（メインショップ）のAPIキーでのみ実行できます。テナントショップのAPIキーでは実行できません。\
+      `limit`の指定がない場合は20件を返します。
+    : |-
+      以列表形式获取平台使用费（月末）和平台使用费（入账）的扣除记录。可通过查询参数筛选获取条件。
+
+      只能使用平台（主商户）的 API 密钥执行，不能使用租户商户的 API 密钥执行。
+      未指定 `limit` 时返回 20 条。
+    ? |-
+      控除履歴の一覧取得において検索条件となるクエリパラメータ
+    : 扣除记录列表查询的检索条件查询参数。
+    控除履歴 一覧取得: 扣除记录列表查询
+    ? |-
+      `id`で指定した控除履歴を取得します。\
+      \
+      プラットフォーム（メインショップ）のAPIキーでのみ実行できます。テナントショップのAPIキーでは実行できません。
+    : |-
+      获取 `id` 指定的扣除记录。
+
+      只能使用平台（主商户）的 API 密钥执行，不能使用租户商户的 API 密钥执行。
+    控除履歴 取得: 获取扣除记录
+    ? |-
+      配下のテナントショップのプラットフォーム利用料（月末または入金）を、一括で変更（上書き）します。\
+      変更の対象は`apply_all_flag`で指定します。
+
+      - `1`: 配下のすべてのテナントショップを、標準プラットフォーム利用料で上書きします。
+      - `0`（省略時）: `target_fee`で指定した金額が設定されているテナントショップのみを、`new_fee`で指定した金額に変更します。
+
+      適用する値と同じ値のテナントショップは更新されません。解約済みのテナントショップは対象外です。\
+      \
+      プラットフォーム（メインショップ）のAPIキーでのみ実行できます。テナントショップのAPIキーでは実行できません。\
+      対象のテナントショップがない場合も、`updated_count`が`0`でリクエストは成功します。
+    : |-
+      批量变更（覆盖）旗下租户商户的平台使用费（月末或入账）。
+      变更对象通过 `apply_all_flag` 指定。
+
+      - `1`：用标准平台使用费覆盖旗下全部租户商户。
+      - `0`（省略时）：仅将已设置为 `target_fee` 所指定金额的租户商户变更为 `new_fee` 所指定的金额。
+
+      与应用值相同的租户商户不会更新，已解约的租户商户不属于对象。
+
+      只能使用平台（主商户）的 API 密钥执行，不能使用租户商户的 API 密钥执行。
+      没有对象租户商户时，请求同样成功，`updated_count` 为 `0`。
+    テナントショップ 一括適用: 租户商户批量应用
+    ? |-
+      プラットフォーム利用料（月末）・プラットフォーム利用料（入金）の控除結果のイベント（`platform_fee.deduction.batch`）で通知されるリクエストのボディの仕様です。
+    : 平台使用费（月末）和平台使用费（入账）扣除结果事件（`platform_fee.deduction.batch`）所通知请求的请求体规范。
+    プラットフォーム利用料（月末・入金）控除: 平台使用费（月末、入账）扣除
+  address_20261218:
+    ? |-
+      都市
+    : 城市。
+    ? |-
+      国コード\
+      ISO 3166-1 alpha-2 形式の2桁の国コードです。
+    : |-
+      国家/地区代码。
+      ISO 3166-1 alpha-2 格式的 2 位国家/地区代码。
+    ? |-
+      州・郡\
+      <span class="smallText">※ 日本国内の住所では返却されません。</span>
+    : |-
+      州、郡。
+      <span class="smallText">日本国内地址不返回。</span>
+    ? |-
+      区\
+      <span class="smallText">※ 日本国内の住所では返却されません。</span>
+    : |-
+      区。
+      <span class="smallText">日本国内地址不返回。</span>
+    ? |-
+      電話番号
+    : 电话号码。
+    ? |-
+      郵便番号
+    : 邮政编码。
+    ? |-
+      住所1\
+      国コードが日本（`JP`）の場合は市区町村と番地が格納されます。
+    : |-
+      地址 1。
+      国家/地区代码为日本（`JP`）时，保存市区町村和门牌号。
+    ? |-
+      住所2
+    : 地址 2。
+    ? |-
+      住所3
+    : 地址 3。
+    ? |-
+      氏名
+    : 姓名。
+    ? |-
+      都道府県
+    : 都道府县（州、地区）。
 
 property_descriptions:
   order_description: 支付时在购买者 PayPay 应用中显示的订单说明。
@@ -1471,12 +2889,16 @@ property_descriptions:
 
 schema_descriptions:
   redirect_url_accessed_flag: |-
-    是否已访问重定向 URL，仅适用于 `pay_type = Directdebit`。
+    是否已访问重定向 URL，仅适用于 `pay_type = Directdebit` 或 `Amazonpay`。
 
     - `0`：尚未访问
     - `1`：已访问至少一次
   return_url: |-
-    商户成功回跳 URL，仅适用于 `pay_type = Card` 或 `Directdebit`。购买者完成操作并成功登记支付方式后，通过 POST 方法重定向至此 URL。
+    商户成功回跳 URL，仅适用于 `pay_type = Card`、`Directdebit`、`Paypay` 或 `Amazonpay`。购买者完成操作并成功登记支付方式后，通过 POST 方法重定向至此 URL。
+
+    <span class="smallText">当 `pay_type = Paypay` 时，使用 GET 方法重定向；无论关联成功与否，都会返回此 URL。请通过 `status` 或结果通知（Webhook）判断关联结果。</span>
+
+    <span class="smallText">当 `pay_type = Amazonpay` 时，登记支付方式必须指定本字段。购买者在 Amazon Pay 上结束操作后，无论使用授权成功与否、购买者是否中途放弃，都会以 POST 方法返回此 URL。请通过 `status` 或结果通知（Webhook）判断使用授权的结果。</span>
   return_url_on_failure: |-
     商户失败回跳 URL，仅适用于 `pay_type = Card`。购买者完成操作但支付方式登记失败后，通过 POST 方法重定向至此 URL。
   client_field_n: 商户自由字段。
@@ -1496,6 +2918,8 @@ schema_descriptions:
 
     - 登记扣款账户时：访问此 URL 批准账户登记；URL 只能访问一次
     - 登记银行卡时：访问此 URL 执行 3D Secure 认证
+    - 关联 PayPay 账户时：访问此 URL 进行 PayPay 账户关联（授权）；关联完成后 `status` 变为 `ACTIVATED`
+    - Amazon Pay 使用授权时：访问此 URL 在 Amazon Pay 上进行使用授权；仅可在 `status` 为 `INACTIVATED` 时，于 `redirect_term_sec` 指定的期限内访问 1 次
 
     当 `pay_type = Card` 时，本字段仅在支付方式登记或更新响应中返回，获取、列表和删除响应不返回。
   PayType: |-
@@ -1508,6 +2932,7 @@ schema_descriptions:
     - `Googlepay`：Google Pay
     - `Directdebit`：银行账户自动扣款
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Amazonpay`：Amazon Pay
   PaymentStatus: |-
     支付状态。
 
@@ -1618,6 +3043,7 @@ schema_descriptions:
     - `Konbini`：便利店支付
     - `Paypay`：PayPay
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Amazonpay`：Amazon Pay
   CardPaymentSessionJobCode: |-
     支付链接中银行卡支付的交易类型。
 
@@ -1636,6 +3062,7 @@ schema_descriptions:
 
     - `Card`：银行卡
     - `Directdebit`：银行账户自动扣款
+    - `Paypay`：PayPay
   SubscriptionStatus: |-
     订阅状态。
 
@@ -1662,6 +3089,8 @@ schema_descriptions:
 
     - `Card`：银行卡
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Paypay`：PayPay
+    - `Amazonpay`：Amazon Pay
   PaymentBulkDetailStatus: |-
     批量支付明细状态。
 
@@ -1699,6 +3128,8 @@ schema_descriptions:
     - `10`：虚拟账户可入账金额设置手续费（减算）
     - `11`：客户固定虚拟账户登记手续费（减算）
     - `12`：虚拟账户批量支付未使用手续费（减算）
+    - `13`：平台使用费（月末）／平台使用费（入账），由从租户商户销售款入账中扣除的平台使用费产生；可通过 `payment_method` 区分月末或入账
+    - `14`：平台使用费（月末）／平台使用费（入账）扣除失败，由于扣除对象金额超过销售款入账余额而未扣除的平台使用费产生；可通过 `payment_method` 区分月末或入账
   AccountPaymentMethod: |-
     当前销售结算明细对应支付所使用的支付方式。
 
@@ -1706,6 +3137,7 @@ schema_descriptions:
     - `JA`：银行卡（JCB/American Express/Diners Club/Discover）
     - `KONBINI`：便利店支付
     - `Paypay`：PayPay
+    - `PaypayContinuous`：PayPay（持续收费）
     - `ApplepayVM`：Apple Pay（VISA/Mastercard）
     - `ApplepayJA`：Apple Pay（JCB/American Express/Discover）
     - `GooglepayVM`：Google Pay（VISA/Mastercard）
@@ -1713,6 +3145,8 @@ schema_descriptions:
     - `Directdebit`：银行账户自动扣款（每月 5、6、23、27 日）
     - `DirectdebitMizuho`：银行账户自动扣款（每月 1、5、20、26 日）
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `MonthlyFee`：平台使用费（月末）
+    - `DepositFee`：平台使用费（入账）
   ExaminationFileType: |-
     提交给 fincode 审核团队的图片或文件类型。
 
@@ -1750,10 +3184,13 @@ schema_descriptions:
     - `googlepay_jad`：Google Pay（JCB/American Express/Diners Club/Discover）
     - `konbini`：便利店支付
     - `paypay`：PayPay
+    - `paypay_continuous`：PayPay（持续收费）
     - `directdebit`：银行账户自动扣款（每月 5、6、23、27 日）
     - `directdebit_mizuho`：银行账户自动扣款（每月 1、5、20、26 日）
     - `virtualaccount`：银行转账（虚拟账户）
     - `card_updater`：卡片信息自动更新（洗替，即卡号或有效期变更后自动更新已登记的卡片信息）
+    - `amazonpay`：Amazon Pay
+    - `platform_deduction`：平台使用费（月末）／平台使用费（入账）。仅在通过平台商户更新 API、租户商户更新 API 只更新 `platform_monthly_fee`、`platform_deposit_fee` 时，可在请求中指定。
   tenant_url_id: |-
     租户登记链接 ID。请填写[管理后台 > 平台运营与管理 > 配置](https://dashboard.test.fincode.jp/platform/setting)中“租户登记用 URL”的 `tenant_url_id`。
   Role_properties-id: 用户在管理后台中的角色权限 ID。
@@ -1790,8 +3227,10 @@ schema_descriptions:
     - `VIRTUAL_ACCOUNT`：银行转账（虚拟账户）
     - `VIRTUAL_ACCOUNT_BULK`：批量支付（虚拟账户）
     - `CARD_UPDATER`：卡片信息自动更新（洗替）
+    - `AMAZON_PAY`：Amazon Pay
   ContractExaminationMasterId: |-
-    表示审核信息对应支付方式的审核类型主数据 ID。
+    审核类型主数据 ID，表示该审核信息对应哪种支付方式的审核。
+    主要取值如下，也可能返回下表未列出的值。
 
     - `1`：VISA/Mastercard（UC Card）
     - `2`：JCB/American Express/Diners Club/Discover
@@ -1809,11 +3248,13 @@ schema_descriptions:
     - `61`：Google Pay（VISA/Mastercard，Mitsubishi UFJ NICOS）
     - `101`：便利店支付
     - `201`：PayPay
+    - `202`：PayPay（持续收费）
     - `301`：银行账户自动扣款（每月 5、6、23、27 日）
     - `302`：银行账户自动扣款（每月 1、5、20、26 日）
     - `401`：银行转账（虚拟账户）
     - `403`：批量支付（虚拟账户）
     - `701`：卡片信息自动更新（洗替）
+    - `1101`：Amazon Pay
   ExaminationStatus: |-
     审核状态。
 
@@ -1868,6 +3309,7 @@ schema_descriptions:
     - `VIRTUAL ACCOUNT`：银行转账（虚拟账户）
     - `VIRTUAL ACCOUNT BULK`：批量支付（虚拟账户）
     - `CARD UPDATER`：卡片信息自动更新（洗替）
+    - `AMAZON PAY`：Amazon Pay
   WebhookProvider: |-
     支付服务商。
 
@@ -1888,12 +3330,13 @@ schema_descriptions:
     - `GOOGLE_PAY_JCB`：Google Pay（JCB）
     - `GOOGLE_PAY_DINERS`：Google Pay（Diners Club）
     - `PAYSLE`：便利店支付（Densan System）
-    - `PAYPAY`：便利店支付（PayPay）
+    - `PAYPAY`：PayPay
     - `DIRECT_DEBIT`：银行账户自动扣款（每月 5、6、23、27 日）
     - `DIRECT_DEBIT_MIZUHO`：银行账户自动扣款（每月 1、5、20、26 日）
     - `VIRTUAL_ACCOUNT`：银行转账（虚拟账户）
     - `VIRTUAL_ACCOUNT_BULK`：批量支付（虚拟账户）
     - `CARD_UPDATER`：卡片信息自动更新（洗替）
+    - `AMAZON_PAY`：Amazon Pay
   AcquirerContractStatus: |-
     支付服务商合同状态。
 
@@ -1906,6 +3349,11 @@ schema_descriptions:
     - `707`：可以使用
     - `708`：审核未通过，不可使用
     - `709`：已中止申请
+  AmazonpayPaymentJobCode: |-
+    Amazon Pay 支付执行时的交易类型。
+
+    - `AUTH`：仅授权
+    - `CAPTURE`：立即确认请款
 
 schema_property_descriptions:
   ContractInfo.V2:
@@ -1951,7 +3399,7 @@ schema_property_descriptions:
       可用字符：汉字、平假名、片假名、半角英数字。
     representative_address_building_name_kana: |-
       法定代表人地址的建筑物名称（片假名）。
-      格式：全角片假名。
+      格式：全角片假名、数字、空格。
     representative_tel: |-
       法定代表人电话号码。
       格式：不含连字符的半角数字；不可使用 PHS 号码。
@@ -2509,6 +3957,7 @@ schema_property_descriptions:
       - `Konbini`：便利店支付
       - `Paypay`：PayPay
       - `Virtualaccount`：银行转账（虚拟账户）
+      - `Amazonpay`：Amazon Pay
     order_id: 通过当前重定向式支付链接完成支付后生成的支付记录 ID。
     card: 银行卡支付相关信息。
     konbini: 便利店支付相关信息。
@@ -2581,7 +4030,7 @@ schema_property_descriptions:
     company_address_chrome: 公司地址的门牌号；可使用汉字、平假名、片假名和半角英数字。
     company_address_chrome_kana: 公司地址的门牌号（片假名）；使用全角片假名。
     company_address_building_name: 公司地址的建筑物名称；可使用汉字、平假名、片假名和半角英数字。
-    company_address_building_name_kana: 公司地址的建筑物名称（片假名）；使用全角片假名。
+    company_address_building_name_kana: 公司地址的建筑物名称（片假名）；格式：全角片假名、数字、空格。
     company_tel: 公司电话号码；使用不含连字符的半角数字。
   Subscription:
     customer_id: 当前订阅的付款客户 ID。
@@ -2609,7 +4058,10 @@ schema_property_descriptions:
 
       - `enabled`：启用重试
       - `disabled`：不启用重试
-    is_retry_scheduled: 扣款失败后已安排重试时返回 `true`。
+    is_retry_scheduled: |-
+      扣款失败后已安排重试时返回 `true`。
+
+      仅适用于 `pay_type = Card` 和 `pay_type = Paypay`。银行账户自动扣款不支持自动重试，因此始终为 `false`。
     error_code: 当前订阅最近一次错误的错误代码。定义参见[错误代码](https://docs.fincode.jp/develop_support/error)。
     settlement_route: |-
       自动扣款服务，仅适用于 `pay_type = Directdebit`。
@@ -2724,8 +4176,8 @@ schema_property_descriptions:
     mail_auth_status: |-
       电子邮箱认证状态。
 
-      - `00`：未认证
       - `01`：已认证
+      - `02`：未认证
     password_lock_status: |-
       密码锁定状态。
 
@@ -2826,6 +4278,7 @@ schema_property_descriptions:
 
       - `Card`：银行卡
       - `Directdebit`：银行账户自动扣款
+      - `Paypay`：PayPay
     status: |-
       订阅状态，可使用半角逗号分隔指定多个值（OR 查询）。
 
@@ -3029,7 +4482,7 @@ schema_property_descriptions:
   PaymentBulk:
     id: 批量支付 ID。
     process_plan_date: |-
-      批量支付的计划处理日期。`pay_type = Card` 时必填。
+      批量支付的计划处理日期。`pay_type = Card` 或 `Amazonpay` 时必填。
       格式：`yyyy/MM/dd`
     file_name: 批量支付数据文件名。
     process_start_date: |-
@@ -3059,6 +4512,12 @@ schema_property_descriptions:
             "client_field_1": "自由字段1",
             "client_field_2": "自由字段2",
             "client_field_3": "自由字段3"
+          },
+          {
+            "id": "order_002",
+            "amount": "1000",
+            "customer_id": "c_**********************",
+            "card_id": "cs_**********************"
           }
         ]
       }
@@ -3108,6 +4567,40 @@ schema_property_descriptions:
       - `data[].payment_term_day`：支付期限天数
       - `data[].reference_order_id`：用于复用虚拟账户的订单 ID
       - `data[].use_exact_deposit_amount`：可入账金额设置
+
+      `pay_type = Amazonpay` 时上传以下结构：
+
+      ```json
+      {
+        "data": [
+          {
+            "id": "order_001",
+            "amount": "1000",
+            "tax": "100",
+            "customer_id": "c_**********************",
+            "payment_method_id": "pm_**********************",
+            "note_to_buyer": "https://shop.example.com info@example.com 03-1234-5678 平日10:00-18:00",
+            "client_field_1": "自由字段1",
+            "client_field_2": "自由字段2",
+            "client_field_3": "自由字段3"
+          },
+          {
+            "id": "order_002",
+            "amount": "1000",
+            "customer_id": "c_**********************"
+          }
+        ]
+      }
+      ```
+
+      - `data`：支付信息数组
+      - `data[].id`：订单 ID
+      - `data[].amount`：使用金额*
+      - `data[].tax`：税费及运费
+      - `data[].customer_id`：客户 ID*
+      - `data[].payment_method_id`：支付方式 ID
+      - `data[].note_to_buyer`：面向购买者的联系方式信息
+      - `data[].client_field_1`～`data[].client_field_3`：商户自由字段
   ShopChargeBackListItem:
     order_id: 订单 ID。
     amount: 金额。
@@ -3197,6 +4690,7 @@ schema_property_descriptions:
       - `Googlepay`：Google Pay
       - `Directdebit`：银行账户自动扣款
       - `Virtualaccount`：银行转账（虚拟账户）
+      - `Amazonpay`：Amazon Pay
     client_field_1: 商户自由字段 1；指定后进行完全匹配查询。
     client_field_2: 商户自由字段 2；指定后进行完全匹配查询。
     client_field_3: 商户自由字段 3；指定后进行完全匹配查询。
@@ -3722,6 +5216,7 @@ schema_property_descriptions:
       - `決済事業者審査: 銀行振込（バーチャル口座）`
       - `決済事業者審査: 一括決済（バーチャル口座）`
       - `決済事業者審査: 洗替`
+      - `決済事業者審査: AmazonPay`
     status: |-
       支付服务商合同状态（日文值）。实际返回值为：`申込なし`、`審査受付`、`審査待ち`、`審査中`、`審査保留中`、`審査OK`、`利用可能`、`審査NG`、`申込中止`。
     is_updated: 是否发生更新；发生更新时为 `true`。
@@ -3746,6 +5241,7 @@ schema_property_descriptions:
       - `CHECK`：仅执行有效性检查
       - `AUTH`：仅授权
       - `CAPTURE`：立即确认请款
+      - `SALES`：对已授权交易确认请款
       - `CANCEL`：取消
     card_id: 当前支付使用的银行卡 ID。
     subscription_id: 当前支付由订阅生成时，对应的订阅 ID。
@@ -3878,6 +5374,7 @@ schema_property_descriptions:
       - `VIRTUAL_ACCOUNT`：银行转账（虚拟账户）
       - `VIRTUAL_ACCOUNT_BULK`：批量支付（虚拟账户）
       - `CARD_UPDATER`：卡片信息自动更新（洗替）
+      - `AMAZON_PAY`：Amazon Pay
   CardDestination:
     contract_card_info_master_id: 银行卡收单配置主数据 ID。
     examination_master_id: |-
@@ -4058,6 +5555,8 @@ schema_property_descriptions:
 
       - `Card`：银行卡
       - `Virtualaccount`：银行转账（虚拟账户）
+      - `Paypay`：PayPay
+      - `Amazonpay`：Amazon Pay
     status: |-
       支付状态，可使用半角逗号分隔指定多个值（OR 查询）。
 
@@ -4188,15 +5687,16 @@ strings:
 
     - `Card`：银行卡
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Amazonpay`：Amazon Pay
 
-    目前仅可指定 `Card` 或 `Virtualaccount`。
+    目前仅可指定 `Card`、`Virtualaccount` 或 `Amazonpay`。
   /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/requestBody/content/application~1json/schema/properties/default_flag/description: |-
     默认支付方式标志。
 
     - `1`：设为默认支付方式
-  /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/requestBody/content/application~1json/schema/properties/client_field_1/description: 商户自由字段 1；仅当 `pay_type = "Card"` 时可以指定。
-  /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/requestBody/content/application~1json/schema/properties/client_field_2/description: 商户自由字段 2；仅当 `pay_type = "Card"` 时可以指定。
-  /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/requestBody/content/application~1json/schema/properties/client_field_3/description: 商户自由字段 3；仅当 `pay_type = "Card"` 时可以指定。
+  /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/requestBody/content/application~1json/schema/properties/client_field_1/description: 商户自由字段 1；仅当 `pay_type = "Card"` 或 `"Amazonpay"` 时可以指定。
+  /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/requestBody/content/application~1json/schema/properties/client_field_2/description: 商户自由字段 2；仅当 `pay_type = "Card"` 或 `"Amazonpay"` 时可以指定。
+  /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/requestBody/content/application~1json/schema/properties/client_field_3/description: 商户自由字段 3；仅当 `pay_type = "Card"` 或 `"Amazonpay"` 时可以指定。
   /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/requestBody/content/application~1json/schema/properties/card/description: |-
     仅当 `pay_type = "Card"` 时可以指定。不能更改银行卡号本身；省略时仅更新 `default_flag` 和 `client_field_*`。
   /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/requestBody/content/application~1json/schema/properties/card/properties/token/description: |-
@@ -4705,6 +6205,7 @@ strings:
     - `Card`：卡片
     - `Directdebit`：银行账户自动扣款
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Amazonpay`：Amazon Pay
   /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/summary: 更新支付方式
   /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/description: 从与 `customer_id` 指定的客户关联的支付方式中，更新由 `id` 指定的支付方式。
   /paths/~1v1~1customers~1{customer_id}~1payment_methods~1{id}/put/parameters/0/description: 客户 ID。
@@ -4751,11 +6252,15 @@ strings:
     - `Card`：卡片
     - `Directdebit`：银行账户自动扣款
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Paypay`：PayPay
+    - `Amazonpay`：Amazon Pay
   /components/schemas/CustomerPaymentMethod.Deleting.Response/properties/id/description: 已删除支付方式的 ID。
   /components/schemas/CustomerPaymentMethod.Deleting.Response/properties/pay_type/description: |-
     - `Card`：卡片
     - `Directdebit`：银行账户自动扣款
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Paypay`：PayPay
+    - `Amazonpay`：Amazon Pay
   /components/schemas/CustomerPaymentMethod.Inactivating.Response/properties/id/description: 已更新支付方式的 ID。
   /components/schemas/CustomerPaymentMethod.Inactivating.Response/properties/pay_type/description: "- `Virtualaccount`：银行转账（虚拟账户）"
   /components/schemas/CustomerPaymentMethod.ListRetrieving.QueryParams/properties/pay_type/description: 支付类型。
@@ -4764,28 +6269,38 @@ strings:
     - `Card`：卡片
     - `Directdebit`：银行账户自动扣款
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Paypay`：PayPay
+    - `Amazonpay`：Amazon Pay
   /components/schemas/CustomerPaymentMethod.ListRetrieving.Response/properties/list/items/properties/redirect_url/description: |-
     重定向 URL。
     请将购买者重定向至此 URL，引导其执行后续步骤，以启用状态为 `AWAITING_CUSTOMER_ACTION` 的支付方式。
-    银行账户自动扣款的账户登记：访问此 URL 批准登记扣款账户。此 URL 只能访问一次。
+    - 登记扣款账户时：访问此 URL 批准登记扣款账户。此 URL 只能访问一次。
+    - 关联 PayPay 账户时：访问此 URL 进行 PayPay 账户关联（授权）。关联完成后 `status` 变为 `ACTIVATED`。
+    - Amazon Pay 使用授权时：访问此 URL 在 Amazon Pay 上进行使用授权。仅可在 `status` 为 `INACTIVATED` 时，于 `redirect_term_sec` 指定的期限内访问 1 次。
   /components/schemas/CustomerPaymentMethod.Retrieving.QueryParams/properties/pay_type/description: 支付类型。
   /components/schemas/CustomerPaymentMethod.Retrieving.Response/properties/id/description: 支付方式 ID。
   /components/schemas/CustomerPaymentMethod.Retrieving.Response/properties/pay_type/description: |-
     - `Card`：卡片
     - `Directdebit`：银行账户自动扣款
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Paypay`：PayPay
+    - `Amazonpay`：Amazon Pay
   /components/schemas/CustomerPaymentMethod.Updating.Response/properties/id/description: 已更新支付方式的 ID。
   /components/schemas/CustomerPaymentMethod.Updating.Response/properties/pay_type/description: |-
     - `Card`：卡片
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Paypay`：PayPay
+    - `Amazonpay`：Amazon Pay
 
-    目前只可指定 `Card`（卡片）或 `Virtualaccount`（银行转账／虚拟账户）。
+    目前只可指定 `Card`（信用卡）、`Virtualaccount`（银行转账／虚拟账户）、`Paypay`（PayPay）或 `Amazonpay`（Amazon Pay）。
   /components/schemas/PaymentMethodPayType/description: |-
     支付类型（支付方式 API 支持的类型）。
 
     - `Card`：卡片
     - `Directdebit`：银行账户自动扣款
     - `Virtualaccount`：银行转账（虚拟账户）
+    - `Paypay`：PayPay
+    - `Amazonpay`：Amazon Pay
   /components/schemas/PaymentMethodStatus/description: |-
     支付方式状态。
 
@@ -4807,6 +6322,7 @@ strings:
   /components/schemas/status/description: |-
     支付方式状态。
     <span class="smallText">`pay_type` 不同，返回的状态也不同。详情请参阅[支付方式说明](https://docs.fincode.jp/payment/payment_method)。</span>
+    `pay_type = Paypay` 时返回“支付方式（PayPay）的状态”中的值，`pay_type = Amazonpay` 时返回“支付方式（Amazon Pay）的状态”中的值。
 
   /paths/~1v1~1payments~1{id}~1secure/put/summary: 执行认证后支付
   /paths/~1v1~1payments~1{id}~1secure/put/description: |-
@@ -4869,6 +6385,7 @@ strings:
     3D Secure 认证结果原因码。
 
     表示 3D Secure 2.0 认证结果（`tds2_trans_result`）原因的代码。
+    主要代码如下。根据发卡机构或国际卡组织的判断，也可能返回下表未列出的代码。
 
     - `01`：卡片认证失败
     - `02`：未知设备
@@ -4896,6 +6413,7 @@ strings:
     - `24`：超过 3D Secure Requestor Decoupled Max Time
     - `25`：未提供足够时间完成解耦认证中的持卡人认证
     - `26`：已尝试认证，但持卡人未执行认证
+    - `80`～`99`：国际卡组织自行定义的代码
   /components/schemas/Payment.Card.ExecutingAfterThreeDSecure.Request/properties/pay_type/description: |-
     支付类型。
     本次支付使用的支付方式。
@@ -5418,7 +6936,10 @@ strings:
   /paths/~1v1~1platforms~1{id}/get/summary: 获取平台商户
   /paths/~1v1~1platforms~1{id}/get/description: 获取由 `id` 指定的平台商户（主商户或子商户）。
   /paths/~1v1~1platforms~1{id}/put/summary: 更新平台商户
-  /paths/~1v1~1platforms~1{id}/put/description: 更新 `examination_master_id` 指定支付方式的平台使用费。
+  /paths/~1v1~1platforms~1{id}/put/description: |-
+    更新 `examination_master_id` 指定支付方式的平台使用费。
+
+    仅更新平台使用费（月末）和平台使用费（入账）时，请在 `examination_master_id` 中指定 `platform_deduction`。
   /paths/~1v1~1tenants/get/summary: 租户商户列表查询
   /paths/~1v1~1tenants/get/description: |-
     获取租户商户列表。
@@ -5427,7 +6948,10 @@ strings:
   /paths/~1v1~1tenants~1{id}/get/summary: 获取租户商户
   /paths/~1v1~1tenants~1{id}/get/description: 获取由 `id` 指定的租户信息。
   /paths/~1v1~1tenants~1{id}/put/summary: 更新租户商户
-  /paths/~1v1~1tenants~1{id}/put/description: 对 `id` 指定的租户，更改 `examination_master_id` 指定支付方式的平台使用费等设置。
+  /paths/~1v1~1tenants~1{id}/put/description: |-
+    对 `id` 指定的租户，更改 `examination_master_id` 指定支付方式的平台使用费等设置。
+
+    仅更新平台使用费（月末）和平台使用费（入账）时，请在 `examination_master_id` 中指定 `platform_deduction`。
   /paths/~1v1~1company_stamps/post/summary: 登记公司印章
   /paths/~1v1~1company_stamps/post/description: 登记公司印章。
   /paths/~1v1~1company_stamps/post/parameters/0/description: |-
@@ -5705,15 +7229,20 @@ strings:
     用于管理租户商户设置的 API。
     可设置适用于租户的平台使用费，也可获取租户商户列表。
   /tags/22/description: |-
+    与平台使用费（月末）、平台使用费（入账）扣除功能相关的 API。
+    可获取扣除记录。
+
+    在销售款入账截止日执行扣除后，可通过 Webhook 事件 `platform_fee.deduction.batch`（执行平台使用费（月末、入账）扣除）接收扣除结果。
+  /tags/23/description: |-
     用于新建租户商户、提交审核信息及上传销售许可证等文件的 API。
 
     <span class="attension">使用条件</span>
     在生产环境使用此 API 前必须向 fincode 提交申请。如需使用，请通过[联系表单](https://form.fincode.jp/contact)说明使用租户申请管理 API 的服务概要，并申请开通功能。测试环境始终可用。
-  /tags/23/description: |-
+  /tags/24/description: |-
     用于管理商户公司印章的 API。
     已登记的印章会自动加盖到通过账单功能等生成的账单、收据和账单 Web 页面中。
     图片使用 multipart 格式上传，支持 `png`、`jpg` 和 `jpeg` 扩展名。
-  /tags/24/description: |-
+  /tags/25/description: |-
     用于管理 Webhook 设置的 API。
     fincode 发生已指定的事件时，可在配置的端点实时接收通知。
     [查看 Webhook 通知规范](https://docs.fincode.jp/api#tag/Webhook_)
@@ -5756,6 +7285,14 @@ strings:
     | PayPay | 取消 | payments.paypay.cancel |
     | PayPay | 变更金额 | payments.paypay.change |
     | PayPay | 付款通知 | payments.paypay.complete |
+    | Amazon Pay | 登记支付 | payments.amazonpay.regist |
+    | Amazon Pay | 执行支付 | payments.amazonpay.exec |
+    | Amazon Pay | 确认销售额 | payments.amazonpay.capture |
+    | Amazon Pay | 取消 | payments.amazonpay.cancel |
+    | Amazon Pay | 重新授权 | payments.amazonpay.auth |
+    | Amazon Pay | 变更金额 | payments.amazonpay.change |
+    | Amazon Pay | 付款通知 | payments.amazonpay.complete |
+    | Amazon Pay | 状态更新 | payments.amazonpay.status.update |
     | 银行账户自动扣款 | 登记支付 | payments.directdebit.regist |
     | 银行账户自动扣款 | 执行支付 | payments.directdebit.exec |
     | 银行账户自动扣款 | 取消 | payments.directdebit.cancel |
@@ -5787,21 +7324,17 @@ strings:
     | 批量支付收费（卡片支付） | 执行 | payments.bulk.card.batch |
     | 批量支付（虚拟账户） | 登记 | payments.bulk.virtualaccount.regist |
     | 批量支付收费（虚拟账户） | 执行 | payments.bulk.virtualaccount.batch |
+    | 批量支付（Amazon Pay） | 登记 | payments.bulk.amazonpay.regist |
+    | 批量支付收费（Amazon Pay） | 执行 | payments.bulk.amazonpay.batch |
     | 支付方式签约状态 | 更新 | contracts.status_code.updated |
     | 拒付 | 登记 | charge_backs.regist |
     | 拒付 | 更新 | charge_backs.update |
     | 变更申请 | 登记 | change_requests.regist |
     | 变更申请 | 更新 | change_requests.update |
+    | 平台使用费（月末、入账）扣除 | 执行 | platform_fee.deduction.batch |
 
     注 1：要接收重定向式卡片登记 API 的结果通知，必须登记支付方式更新事件（`customers.payment_methods.updated`）的 Webhook 设置。
-    注 2：这些事件仅通知虚拟账户支付方式，不会通知卡片或银行账户自动扣款支付方式。
-  /tags/25/description: |-
-    事件发生时，fincode 向商户所配置的端点 URL 发送 Webhook 请求，本节说明该请求的规范。
-    [查看事件列表](https://docs.fincode.jp/api#tag/Webhook)
-    随着功能增加，通知参数可能会新增；参数名称不会在没有预告的情况下变更或删除。
-
-    使用 Webhook 时，端点必须对 Webhook 请求返回接收成功或失败的响应。
-    Webhook 请求因错误而失败时，fincode 会按照重试规则再次发送。
+    注 2：这些事件仅通知虚拟账户支付方式，不会通知卡片、银行账户自动扣款或 Amazon Pay 支付方式。
   /externalDocs/description: fincodeJS 的规格请参阅 JS 参考文档。
   /components/schemas/Payment.DirectDebit.list/properties/list/items/allOf/2/properties/invoice_id/description: |-
     关联的账单 ID。
@@ -5855,3 +7388,13 @@ strings:
   /components/schemas/InvoiceDetail.Updating.Request/properties/invoice_backfill/properties/paid_date/description: |-
     既有支付的付款日期。
     格式：`yyyy/MM/dd`
+  /components/schemas/Account/properties/details/items/properties/count/description: 件数。
+  /components/schemas/Account/properties/details/items/properties/fee_amount/description: 手续费金额（不含税）。
+  /components/schemas/Account/properties/details/items/properties/tax_amount/description: 消费税金额。
+  /tags/26/description: |-
+    事件发生时，fincode 向商户所配置的端点 URL 发送 Webhook 请求，本节说明该请求的规范。
+    [查看事件列表](https://docs.fincode.jp/api#tag/Webhook)
+    随着功能增加，通知参数可能会新增；参数名称不会在没有预告的情况下变更或删除。
+
+    使用 Webhook 时，端点必须对 Webhook 请求返回接收成功或失败的响应。
+    Webhook 请求因错误而失败时，fincode 会按照重试规则再次发送。
